@@ -160,7 +160,7 @@ tr.z1 td:first-child{box-shadow:inset 4px 0 0 var(--zc,#0d5a34)}
 :is(.tv-night,.tv-gold) .view .tvsw button.on{box-shadow:inset 0 0 0 2px var(--acc)}
 </style>
 <div id="starbg" aria-hidden="true"></div>
-<input type="file" id="ppup" accept="image/*" hidden>
+<input type="file" id="ppup" accept="image/*" hidden><input type="file" id="logoup" accept="image/*" hidden>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <main>
@@ -591,6 +591,8 @@ const ICO={bird:'<path d="M5 17c4-6 8-6 11-2 3-4 7-4 11 2-4-2-7-1-9 3h-4c-2-4-5-
  crown:'<path d="M7 22l-1-11 5.5 4.5L16 8l4.5 7.5L26 11l-1 11z" fill="#fff"/><rect x="7" y="23" width="18" height="2.6" rx="1" fill="#fff"/>',
  ball:'<circle cx="16" cy="16" r="8" fill="#fff"/><path d="M16 11.5l3.6 2.6-1.4 4.2h-4.4l-1.4-4.2z" fill="#111"/>'};
 function crest(t,sz=30){
+  const TL=t.id&&typeof phGet=='function'?phGet('team_'+t.id):null;
+  if(TL)return `<img class="crest" src="${TL}" width="${sz}" height="${sz}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`;
   if(t.logo)return `<img class="crest" src="${t.logo}" width="${sz}" height="${sz}" alt="" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:50%;background:#fff">`;
   let h=0;for(const ch of t.name)h=(h*17+ch.charCodeAt(0))>>>0;const [a,b]=CP[h%CP.length];const n=norm(t.name);
   const ic=/lochin|burgut|shunqor|qirg|qush|ukki/.test(n)?'bird':/yulduz|star/.test(n)?'star':/sher|arslon|qoplon|bars/.test(n)?'crown':'ball';
@@ -734,7 +736,8 @@ function renderAdmin(){
   if(!S.admin){const has=!!pwGet();el.innerHTML=has?`<form class="card narrow" id="f-adm"><h3>Admin paneliga kirish</h3><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`:`<form class="card narrow" id="f-adm"><h3>Admin parolini o'rnating</h3><p class="mut">Bu birinchi kirish. Faqat o'zingiz biladigan parol qo'ying.</p><label>Yangi parol (kamida 6 belgi)<input type="password" name="pass" required minlength="6" autocomplete="new-password"></label><label>Parolni takrorlang<input type="password" name="pass2" required autocomplete="new-password"></label><button class="btn">Saqlash va kirish</button></form>`;return}
   let h=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div class="tabs scroll" style="margin:0">${AT.map(([k,v])=>`<button type="button" data-at="${k}" class="${at==k?'on':''}">${v}${k=='jamoalar'&&S.teams.some(t=>t.status=='pending')?' •':''}</button>`).join('')}</div><div class="row"><button type="button" class="btn sm g2" data-act="reset">Namuna ma'lumotlarni tiklash</button>${MODE=='local'?'<button type="button" class="btn sm g2" data-act="alogout">Chiqish</button>':MODE=='fb'?'<button type="button" class="btn sm g2" data-act="fbout">Chiqish</button>':MODE=='srv'?'<button type="button" class="btn sm g2" data-act="srvout">Chiqish</button>':''}</div></div>`;
   if(at=='jamoalar'){
-    h+=`<div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td>${t.players.length} ta</td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    h+=`<div class="card" style="margin-bottom:20px"><h3>Logotiplar</h3><div class="row"><span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.08)">${phGet('site')?`<img src="${phGet('site')}" alt="" style="width:44px;height:44px;object-fit:contain">`:LOGO_SVG}</span><label class="btn sm" style="margin:0" data-act="logoup" data-key="site">Sayt logotipini yuklash</label>${phGet('site')?'<button type="button" class="btn sm g2" data-act="logodel" data-key="site">O\'chirish</button>':''}</div><p class="mut" style="margin-bottom:0;font-size:14px">Jamoa gerbini almashtirish uchun pastdagi ro'yxatda «Gerb» tugmasini bosing. Klub logotiplari esa bosh sahifadagi «Klub» oynasida yuklanadi. Shaffof fonli PNG rasm eng yaxshi chiqadi.</p></div>
+    <div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td>${t.players.length} ta</td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='approved'?`<div class="row"><label class="btn sm g2" style="margin:0" data-act="logoup" data-key="team_${t.id}">Gerb</label>${phGet('team_'+t.id)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="team_${t.id}">Asl gerb</button>`:''}</div>`:''}${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
   else if(at=='oyinlar'){
     const ap=S.teams.filter(t=>t.status=='approved');const o=ap.map(t=>`<option value="${t.id}">${e(t.name)}</option>`).join('');
@@ -852,7 +855,15 @@ document.addEventListener('change',ev=>{const t=ev.target;onInput(ev);
   if(t.id=='freason'){const r=FR.find(x=>x[0]==t.value);if(r)$('#famount').value=r[1]}
 });
 
-let resetArm=0;
+let resetArm=0,upKey=null;
+function refreshImgs(){applyStar();applyClub();applyLogo();if(!$('#modal').hidden&&$('#pkact')){const k=$('#modal').dataset.kind;$('#plist').innerHTML=pickHTML(k);$('#pkact').innerHTML=k=='p'?pkActions():clubActions()}liveRender()}
+async function saveImg(key,data){if(MODE=='local'){if(!ls('fms-ph-'+key,data))return err('Rasm juda katta, kichikroq rasm tanlang')}else{try{await DB.doc('photos/'+key).set({img:data});PH[key]=data}catch(x){return dbErr(x)}}refreshImgs();toast('Logotip yuklandi')}
+async function delImg(key){if(MODE=='local')ls('fms-ph-'+key);else{try{await DB.doc('photos/'+key).delete();delete PH[key]}catch(x){return dbErr(x)}}refreshImgs();toast('Logotip o\'chirildi')}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id!='logoup'||!t.files[0]||!upKey||!canUp())return;const key=upKey;
+  const u=URL.createObjectURL(t.files[0]),img=new Image();
+  img.onload=()=>{const S0=256,c=document.createElement('canvas');c.width=c.height=S0;const g=c.getContext('2d');const k=Math.min(S0/img.width,S0/img.height);const w=img.width*k,h=img.height*k;g.drawImage(img,(S0-w)/2,(S0-h)/2,w,h);URL.revokeObjectURL(u);
+    let d=c.toDataURL('image/png');if(d.length>200000)d=c.toDataURL('image/webp',.9);if(d.length>200000)d=c.toDataURL('image/jpeg',.85);saveImg(key,d)};
+  img.onerror=()=>err('Rasmni ochib bo\'lmadi');img.src=u});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act],[data-lt],[data-at],[data-f],[data-d]');if(!b)return;
   if(b.dataset.lt){lt=b.dataset.lt;renderLiga();if(!b.closest('#liga-tabs')){if(location.hash=='#liga')setTimeout(()=>$('#liga-tabs').scrollIntoView({behavior:'smooth'}),30);else scrollTabs=true}return}
@@ -878,6 +889,8 @@ document.addEventListener('click',ev=>{
   else if(a=='fbout'){firebase.auth().signOut()}
   else if(a=='srvout'){const t=srvTok();fetch('/api/logout',{method:'POST',headers:t?{Authorization:'Bearer '+t}:{}}).catch(()=>{});try{localStorage.removeItem('fms-token')}catch(x){}OWNER=false;navAdmin();renderAll()}
   else if(a=='initdb'){const nb=S.bookings;S=seed();S.bookings=nb;saveLeague().then(()=>toast('Liga boshlandi'))}
+  else if(a=='logoup'){if(!canUp())return;upKey=b.dataset.key;$('#logoup').value='';$('#logoup').click()}
+  else if(a=='logodel'){if(!canUp())return;delImg(b.dataset.key)}
   else if(a=='mapall'){mapZoom=false;updateMap()}
   else if(a=='autotog'){S.autoSim=!S.autoSim;if(processAuto());save();renderAll()}
   else if(a=='alogout'){S.admin=false;save();renderAdmin()}
@@ -945,15 +958,19 @@ function boardSVG(c){
   <g fill="#fff"><circle cx="300" cy="190" r="4"/><rect x="6" y="155" width="14" height="70" rx="3" opacity=".9"/><rect x="580" y="155" width="14" height="70" rx="3" opacity=".9"/></g>
   ${c.xi.map((p,i)=>{const x=X(p.x),y=Y(p.y),ph=ppGet(c.id,i);return `<g data-pp="${i}" role="button" tabindex="0" aria-label="${e(p.n)}: rasm qo'shish">${ph?`<clipPath id="cp${i}"><circle cx="${x}" cy="${y}" r="21"/></clipPath><circle cx="${x}" cy="${y}" r="21" fill="${c.c[0]}"/><image href="${ph}" x="${x-21}" y="${y-21}" width="42" height="42" clip-path="url(#cp${i})" preserveAspectRatio="xMidYMid slice"/><circle class="ring" cx="${x}" cy="${y}" r="21" fill="none" stroke="${c.c[1]}" stroke-width="3.5"/><circle cx="${x+18}" cy="${y-17}" r="11" fill="#ffd23f" stroke="#16200f" stroke-width="1.5"/><text x="${x+18}" y="${y-12.5}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="13" fill="#16200f">${p.r}</text>`:`<circle class="ring" cx="${x}" cy="${y}" r="19" fill="${c.c[0]}" stroke="${c.c[1]}" stroke-width="3.5"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="17" fill="${c.tx}">${p.r}</text>`}<text x="${X(p.x)}" y="${Y(p.y)+37}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="12.5" fill="#fff" stroke="rgba(0,0,0,.65)" stroke-width="3" paint-order="stroke">${e(p.n)}</text></g>`}).join('')}</svg>`;
 }
+const LOGO_SVG=document.querySelector('.logo svg')?.outerHTML||'';
+function applyLogo(){const a=document.querySelector('.logo');if(!a)return;const L=phGet('site');const cur=a.firstElementChild;const html=L?`<img src="${L}" alt="" width="34" height="34" style="width:34px;height:34px;object-fit:contain;border-radius:6px">`:LOGO_SVG;if(cur&&cur.outerHTML!==html){cur.outerHTML=html}}
 function applyClub(){
   const c=CL.find(x=>x.id==club);
   if(!boardDefault)boardDefault=$('#board').innerHTML;
   $('#orb2').style.background=c?`linear-gradient(135deg,${c.c[1]},${c.c[0]})`:'rgba(255,255,255,.15)';
-  $('#orb2').innerHTML=c?SHD(c.c[0],c.c[1]):SHD('transparent','#fff');
+  const CLG=c?phGet('club_'+c.id):null;
+  $('#orb2').innerHTML=CLG?`<img src="${CLG}" alt="" style="width:78%;height:78%;object-fit:contain">`:c?SHD(c.c[0],c.c[1]):SHD('transparent','#fff');
+  if(CLG)$('#orb2').style.background='rgba(255,255,255,.92)';
   $('#clubsec').hidden=!c;
   if(!c){$('#board').innerHTML=boardDefault;$('#bhead').innerHTML='';return}
   const avg=Math.round(c.xi.reduce((s,p)=>s+p.r,0)/11);
-  $('#bhead').innerHTML=`<b>${e(c.s)}</b><span>${e(c.era)} mavsumi · ${e(c.fm)} · reyting: ${e(c.src)}</span><span class="avg">O'rtacha ${avg}</span>`;
+  $('#bhead').innerHTML=`${CLG?`<img src="${CLG}" alt="" style="width:40px;height:40px;object-fit:contain;align-self:center">`:''}<b>${e(c.s)}</b><span>${e(c.era)} mavsumi · ${e(c.fm)} · reyting: ${e(c.src)}</span><span class="avg">O'rtacha ${avg}</span>`;
   $('#board').innerHTML=boardSVG(c)+'<p class="bhint">O\'yinchi doirasini bosing va unga o\'zingiz tanlagan rasmni yuklang.</p>';
 }
 const ppGet=(cid,i)=>{try{return localStorage.getItem(`fms-pp-${cid}-${i}`)}catch(x){return null}};
@@ -973,7 +990,7 @@ function pickHTML(kind){
     return l.map(p=>`<button type="button" class="pi ${effStar()==p.id?'on':''}" data-pick="p:${p.id}"><i style="background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${e(p.n||p.t.slice(0,2))}</i><span><b>${e(p.s)}${phGet(p.id)?' <span class="badge b-ok" style="font-size:12px">rasm bor</span>':''}${DEFSTAR==p.id&&MODE!='local'?' <span class="badge b-w" style="font-size:12px">asosiy fon</span>':''}</b><small>${e(p.f)} · ${e(p.k)}</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
   }
   const l=CL.filter(c=>!q||norm(c.s+' '+c.era).includes(q));
-  return l.map(c=>`<button type="button" class="pi ${club==c.id?'on':''}" data-pick="c:${c.id}"><i style="background:linear-gradient(135deg,${c.c[1]},${c.c[0]})">${SHD(c.c[0],c.c[1])}</i><span><b>${e(c.s)}</b><small>${e(c.era)} mavsumi · ${e(c.fm)} · ${e(c.src)} reytingi</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
+  return l.map(c=>`<button type="button" class="pi ${club==c.id?'on':''}" data-pick="c:${c.id}"><i style="background:${phGet('club_'+c.id)?'#fff':`linear-gradient(135deg,${c.c[1]},${c.c[0]})`}">${phGet('club_'+c.id)?`<img src="${phGet('club_'+c.id)}" alt="" style="width:80%;height:80%;object-fit:contain">`:SHD(c.c[0],c.c[1])}</i><span><b>${e(c.s)}</b><small>${e(c.era)} mavsumi · ${e(c.fm)} · ${e(c.src)} reytingi</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
 }
 function pkActions(){
   const id=effStar(),p=PL.find(x=>x.id==id);
@@ -981,12 +998,16 @@ function pkActions(){
   if(!p)return `<p class="mut" style="margin:0;font-size:14px">Rasm yuklash uchun avval ro'yxatdan futbolchini tanlang.</p>`;
   return `<p class="mut" style="margin:0;font-size:13px;width:100%">Tanlangan futbolchini yana bir marta bossangiz, oyna yopiladi.</p><label class="btn sm" style="margin:0">${e(p.s)} uchun fon rasmini yuklash<input type="file" accept="image/*" id="pup" hidden></label>${phGet(id)?'<button type="button" class="btn sm g2" data-act="photox">Rasmni o\'chirish</button>':''}${MODE!='local'&&DEFSTAR!=id?'<button type="button" class="btn sm acc" data-act="defstar">Hamma uchun asosiy fon qilish</button>':''}<button type="button" class="btn sm g2" data-act="starx">Fonni olib tashlash</button>`;
 }
+function clubActions(){
+  const c=CL.find(x=>x.id==club),k=c?'club_'+c.id:'';
+  return `${canUp()&&c?`<label class="btn sm" style="margin:0" data-act="logoup" data-key="${k}">${e(c.s)} logotipini yuklash</label>${phGet(k)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="${k}">Logotipni o'chirish</button>`:''}`:canUp()?'<p class="mut" style="margin:0;font-size:14px">Logotip yuklash uchun avval klubni tanlang.</p>':''}<button type="button" class="btn sm g2" data-act="clubx">Oddiy sxemaga qaytarish</button>`;
+}
 function openPick(kind){
   pq='';const m=$('#modal');m.hidden=false;m.dataset.kind=kind;
   m.innerHTML=`<div class="card pk" role="dialog" aria-label="${kind=='p'?'Futbolchi tanlash':'Klub tanlash'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${kind=='p'?'Sevimli futbolchingiz':'Sevimli klubingiz'}</h3><button type="button" class="xb" data-act="close" aria-label="Yopish">×</button></div>
   <input id="pq" type="search" placeholder="${kind=='p'?'Qidirish: Ronaldo, Messi, Haaland…':'Qidirish: Real, Barcelona, Liverpool…'}" autocomplete="off">
   <div class="plist" id="plist">${pickHTML(kind)}</div>
-  <div class="row" id="pkact">${kind=='p'?pkActions():`<button type="button" class="btn sm g2" data-act="clubx">Oddiy sxemaga qaytarish</button>`}</div>
+  <div class="row" id="pkact">${kind=='p'?pkActions():clubActions()}</div>
   ${kind=='c'?'<p class="mut" style="margin:0;font-size:14px">Tarkib — o\'sha mavsumdagi Chempionlar ligasi finali asosiy tarkibi. Reyting — EA FIFA o\'yinidagi umumiy reyting (fifaindex va boshqa manbalar).</p>':''}</div>`;
   m.querySelector('#pq').focus();
 }
@@ -1012,10 +1033,11 @@ document.addEventListener('click',ev=>{
   const [k,id]=b.dataset.pick.split(':');
   if(k=='p'&&id==effStar()){if(!star){star=id;ls('fms-star',id);applyStar()}$('#modal').hidden=true;return}
   if(k=='p'){star=id;ls('fms-star',id);applyStar();toast(PL.find(x=>x.id==id).f+' tanlandi');if(canUp()){$('#plist').innerHTML=pickHTML('p');$('#pkact').innerHTML=pkActions();return}}
-  else{club=id;ls('fms-club',id);applyClub();if(location.hash!='#bosh')location.hash='bosh';setTimeout(()=>$('#clubsec').scrollIntoView({behavior:'smooth'}),120)}
+  else{if(canUp()&&club!=id){club=id;ls('fms-club',id);applyClub();$('#plist').innerHTML=pickHTML('c');$('#pkact').innerHTML=clubActions();return}
+    club=id;ls('fms-club',id);applyClub();if(location.hash!='#bosh')location.hash='bosh';setTimeout(()=>$('#clubsec').scrollIntoView({behavior:'smooth'}),120)}
   $('#modal').hidden=true;
 });
-applyStar();applyClub();
+applyStar();applyClub();applyLogo();
 /* ---------- FASLLAR ---------- */
 const SE={winter:'Qish',spring:'Bahor',summer:'Yoz',autumn:'Kuz'};
 const NOTE={winter:'Qishki mavsum: yopiq zalda issiq o\'yinlar',spring:'Bahorgi mavsum boshlandi',summer:'Yozgi mavsum: kechki o\'yinlar salqinda',autumn:'Kuzgi mavsum: ligada qizg\'in kurash'};
@@ -1137,7 +1159,7 @@ function subscribe(db,OK){
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
   db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...d.data(),id:d.id}));S.bookings=BK;liveRender()},()=>{});
   db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...d.data(),id:d.id}));mergeDb();liveRender()},()=>{});
-  db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});applyStar()},()=>{});
+  db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});refreshImgs()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
 function srvDB(){
