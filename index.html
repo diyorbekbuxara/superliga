@@ -769,7 +769,7 @@ function renderAdmin(){
   else if(at=='oyinlar'){
     const ap=S.teams.filter(t=>t.status=='approved');const o=ap.map(t=>`<option value="${t.id}">${e(t.name)}</option>`).join('');
     const up=S.matches.filter(m=>!m.played).sort(byDT).slice(0,12);
-    h+=`<div class="al"><form class="card" id="f-match"><h3>Yangi o'yin qo'shish</h3><div class="two" style="gap:12px"><label>1-jamoa<select name="a" required>${o}</select></label><label>2-jamoa<select name="b" required>${o}</select></label><label>Sana<input type="date" name="date" min="${today()}" value="${addD(1)}" required></label><label>Vaqt<select name="time">${Array.from({length:16},(_,i)=>`<option value="${pad(i+8)}:00"${i+8==19?' selected':''}>${pad(i+8)}:00</option>`).join('')}</select></label><label>Maydon<select name="field">${FIELDS.map(f=>`<option value="${f.id}">${e(f.n)}</option>`).join('')}</select></label></div><p class="mut" style="margin-top:0">O'yin vaqti maydon kalendarida avtomatik band qilinadi.</p><button class="btn">O'yin qo'shish</button></form>
+    h+=`<div class="al"><form class="card" id="f-match"><h3>Yangi o'yin qo'shish</h3><div class="two" style="gap:12px"><label>1-jamoa<select name="a" required>${o}</select></label><label>2-jamoa<select name="b" required>${ap.map((t,i)=>`<option value="${t.id}"${i==1?' selected':''}>${e(t.name)}</option>`).join('')}</select></label><label>Sana<input type="date" name="date" min="${today()}" value="${addD(1)}" required></label><label>Vaqt<select name="time">${Array.from({length:16},(_,i)=>`<option value="${pad(i+8)}:00"${i+8==19?' selected':''}>${pad(i+8)}:00</option>`).join('')}</select></label><label>Maydon<select name="field">${FIELDS.map(f=>`<option value="${f.id}">${e(f.n)}</option>`).join('')}</select></label></div><p class="mut" style="margin-top:0">O'yin vaqti maydon kalendarida avtomatik band qilinadi.</p><button class="btn">O'yin qo'shish</button></form>
     <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Avtomatik rejim</h3><button type="button" class="btn sm ${S.autoSim?'':'g2'}" data-act="autotog">${S.autoSim?'Yoqilgan':'O\'chirilgan'}</button></div><p class="mut" style="margin-bottom:0">Yoqilgan bo'lsa, vaqti o'tgan o'yinlarga natija avtomatik chiqadi (namuna rejimi), mavsum tugagach yangisi o'zi boshlanadi. O'chirsangiz, natijalarni o'zingiz kiritasiz. Hozir ${S.season}-mavsum. Turlar tugagach 1- va 2-o'rin jamoalari finalda o'ynaydi, final g'olibi chempion bo'ladi.</p></div>
     <div class="card"><h3>Natija kiritilmagan o'yinlar</h3>${up.map(m=>mRow(m)+(res&&res.id==m.id?resHTML(m):`<button type="button" class="btn sm g2" data-act="res" data-id="${m.id}" style="margin:6px 0 10px">Natija kiritish</button>`)).join('')||'<p class="mut">Hammasi kiritilgan.</p>'}</div></div>`;
   }
@@ -1176,16 +1176,17 @@ document.addEventListener('focusout',()=>{if(needR)setTimeout(()=>{const a=docum
 function mergeDb(){if(LG){['v','deadline','matches','fines','season','history','autoSim'].forEach(k=>{if(LG[k]!==undefined)S[k]=LG[k]});const base=(LG.teams||[]).slice();S.teams=[...base,...APPS.filter(a=>!base.some(t=>t.id==a.id)).map(a=>({...a,app:true}))]}S.bookings=BK}
 const setBanner=t=>{const d=$('#demo');if(d)d.textContent=t};
 let FBUSER=null;
+const dcopy=o=>o==null?o:JSON.parse(JSON.stringify(o));
 function navAdmin(){const l=document.querySelector('#nav a[href="#admin"]');if(OWNER&&!l)$('#nav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>');if(!OWNER&&l)l.remove()}
 function subscribe(db,OK){
   const tmr=setTimeout(()=>{if(!LGok)setBanner("Umumiy ma'lumotlarga hozircha ulanib bo'lmadi. Internetni tekshiring.")},10000);
   db.doc('league/state').onSnapshot(sn=>{
     if(!sn.exists){if(!sn.metadata.fromCache){clearTimeout(tmr);LGok=true;setBanner(OK);liveRender()}return}
-    LG=sn.data();if(!sn.metadata.fromCache){clearTimeout(tmr);setBanner(OK)}LGok=true;mergeDb();
+    LG=dcopy(sn.data());if(!sn.metadata.fromCache){clearTimeout(tmr);setBanner(OK)}LGok=true;mergeDb();
     if(OWNER&&!sn.metadata.fromCache&&processAuto())saveLeague();
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
-  db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...d.data(),id:d.id}));S.bookings=BK;liveRender()},()=>{});
-  db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...d.data(),id:d.id}));mergeDb();liveRender()},()=>{});
+  db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
+  db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
   db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});refreshImgs()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
