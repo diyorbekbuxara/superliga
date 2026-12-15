@@ -918,7 +918,7 @@ document.addEventListener('click',ev=>{
   else if(a=='pay'){const f=S.fines.find(x=>x.id==id);f.paid=!f.paid;save();renderAll()}
   else if(a=='bpay'){bookUpd(id.split(','),{prepaid:b.dataset.v=='1'})}
   else if(a=='bcancel'){bookUpd(id.split(','),{status:'cancelled'}).then(()=>toast('Band bekor qilindi'))}
-  else if(a=='fbin'){firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>err('Kirib bo\'lmadi: '+(x.code||'xato')))}
+  else if(a=='fbin'){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});firebase.auth().signInWithPopup(pr).catch(x=>{const c=x.code||'';if(c=='auth/popup-blocked'||c=='auth/operation-not-supported-in-this-environment')firebase.auth().signInWithRedirect(pr);else if(c!='auth/popup-closed-by-user'&&c!='auth/cancelled-popup-request')err('Kirib bo\'lmadi: '+(c||'xato'))})}
   else if(a=='fbout'){firebase.auth().signOut()}
   else if(a=='srvout'){const t=srvTok();fetch('/api/logout',{method:'POST',headers:t?{Authorization:'Bearer '+t}:{}}).catch(()=>{});try{localStorage.removeItem('fms-token')}catch(x){}OWNER=false;navAdmin();renderAll()}
   else if(a=='initdb'){const nb=S.bookings;S=seed();S.bookings=nb;saveLeague().then(()=>toast('Liga boshlandi'))}
@@ -1216,12 +1216,18 @@ async function initServer(){
   try{const t=srvTok();if(t){const m=await (await fetch('/api/me',{headers:{Authorization:'Bearer '+t}})).json();OWNER=!!m.owner;if(!OWNER)localStorage.removeItem('fms-token')}}catch(x){}
   navAdmin();subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");renderAll();route();return true}
 const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+let SEEDED=false;
+async function fbSeed(){if(SEEDED)return;SEEDED=true;try{const sn=await DB.doc('league/state').get({source:'server'});if(sn.exists)return;
+  const r=await fetch('https://raw.githubusercontent.com/diyorbekbuxara/superliga/seedtmp/seed.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+  toast("Eski ma'lumotlar ko'chirilmoqda…");
+  for(const [id,v] of Object.entries(d.photos||{})){try{await DB.collection('photos').doc(id).set(v)}catch(x){}}
+  if(d.league)await DB.doc('league/state').set(d.league);toast("Jadval va rasmlar yangi bazaga ko'chirildi")}catch(x){}}
 async function initFirebase(){
   try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
     await loadJs(B+'firebase-app-compat.js');await loadJs(B+'firebase-auth-compat.js');await loadJs(B+'firebase-firestore-compat.js');
     firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
-    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(!!OWNER_EMAIL&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER_EMAIL));navAdmin();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
+    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(!!OWNER_EMAIL&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER_EMAIL));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");
     renderAll();route();
   }catch(x){setBanner("Serverga ulanib bo'lmadi, ma'lumotlar faqat shu brauzerda saqlanadi.")}
