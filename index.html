@@ -485,7 +485,7 @@ let lgW=false,lgP=false;
 function lgPayload(){const keep=S.season-1;return {v:S.v,deadline:S.deadline,teams:S.teams.filter(t=>!t.app),matches:S.matches.filter(m=>(m.season||1)>=keep),fines:S.fines,season:S.season,history:S.history,autoSim:S.autoSim}}
 async function saveLeague(){if(MODE=='local'||!OWNER)return;if(lgW){lgP=true;return}lgW=true;try{await DB.doc('league/state').set(clean(lgPayload()))}catch(e){dbErr(e)}lgW=false;if(lgP){lgP=false;saveLeague()}}
 const clean=o=>JSON.parse(JSON.stringify(o));
-function dbErr(e){toast(e&&MODE=='fb'&&e.code=='permission-denied'?"Saqlab bo'lmadi: bu amal uchun ruxsat yo'q.":e&&e.code=='invalid_argument'?"Saqlab bo'lmadi: sizda yozish huquqi yo'q. Sayt egasidan sizni Editor sifatida qo'shishini so'rang.":"Saqlab bo'lmadi, birozdan keyin qayta urinib ko'ring.",true)}
+function dbErr(e){toast(e&&e.code=='taken'?"Bu vaqt hozirgina boshqa odam tomonidan band qilindi.":e&&(MODE=='fb'||MODE=='srv')&&e.code=='permission-denied'?"Saqlab bo'lmadi: bu amal uchun ruxsat yo'q.":e&&e.code=='invalid_argument'?"Saqlab bo'lmadi: sizda yozish huquqi yo'q. Sayt egasidan sizni Editor sifatida qo'shishini so'rang.":"Saqlab bo'lmadi, birozdan keyin qayta urinib ko'ring.",true)}
 async function bookAdd(list){if(MODE!='local'){for(const b of list){try{await DB.collection('bookings').doc(b.id).set(clean(b))}catch(e){dbErr(e);return false}}return true}S.bookings.push(...list);save();return true}
 async function bookUpd(ids,patch){if(MODE!='local'){for(const id of ids){try{await DB.doc('bookings/'+id).update(patch)}catch(e){dbErr(e);return}}return}S.bookings.filter(b=>ids.includes(b.id)).forEach(b=>Object.assign(b,patch));save();renderAll()}
 async function appAdd(t){if(MODE!='local'){try{await DB.collection('apps').doc(t.id).set(clean(t))}catch(e){dbErr(e);return false}return true}S.teams.push(t);save();return true}
@@ -669,11 +669,12 @@ function openSms(){
 const AT=[['jamoalar','Jamoalar'],['oyinlar',"O'yinlar"],['jarimalar','Jarimalar'],['bandlar','Bandlar']];
 function renderAdmin(){
   const el=$('#admin-body');
+  if(MODE=='srv'&&!OWNER){el.innerHTML=`<form class="card narrow" id="f-srvlogin"><h3>Admin paneliga kirish</h3><p class="mut">Admin paneli faqat sayt egasiga ochiq. Serverda o'rnatilgan admin parolini kiriting.</p><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`;return}
   if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p>${OWNER_UID?'':`<p class="note">OWNER_UID hali kiritilmagan. Sizning UID: <code>${e(FBUSER.uid)}</code><br>Agar sayt egasi siz bo'lsangiz, shu UID'ni index.html dagi OWNER_UID ga va firestore.rules ga yozing.</p>`}<button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
   if(MODE!='local'){if(!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneli yopiq</h3><p class="mut" style="margin:0">Admin paneli faqat sayt egasiga ochiq.</p></div>`;return}S.admin=true;
     if(LGok&&!LG){el.innerHTML=`<div class="card narrow"><h3>Liga hali boshlanmagan</h3><p class="mut">Server bazasi bo'sh. Namuna jamoalar va mavsum taqvimi bilan boshlash uchun bosing.</p><button type="button" class="btn acc" data-act="initdb">Ligani boshlash</button></div>`;return}}
   if(!S.admin){const has=!!pwGet();el.innerHTML=has?`<form class="card narrow" id="f-adm"><h3>Admin paneliga kirish</h3><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`:`<form class="card narrow" id="f-adm"><h3>Admin parolini o'rnating</h3><p class="mut">Bu birinchi kirish. Faqat o'zingiz biladigan parol qo'ying.</p><label>Yangi parol (kamida 6 belgi)<input type="password" name="pass" required minlength="6" autocomplete="new-password"></label><label>Parolni takrorlang<input type="password" name="pass2" required autocomplete="new-password"></label><button class="btn">Saqlash va kirish</button></form>`;return}
-  let h=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div class="tabs scroll" style="margin:0">${AT.map(([k,v])=>`<button type="button" data-at="${k}" class="${at==k?'on':''}">${v}${k=='jamoalar'&&S.teams.some(t=>t.status=='pending')?' •':''}</button>`).join('')}</div><div class="row"><button type="button" class="btn sm g2" data-act="reset">Namuna ma'lumotlarni tiklash</button>${MODE=='local'?'<button type="button" class="btn sm g2" data-act="alogout">Chiqish</button>':MODE=='fb'?'<button type="button" class="btn sm g2" data-act="fbout">Chiqish</button>':''}</div></div>`;
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div class="tabs scroll" style="margin:0">${AT.map(([k,v])=>`<button type="button" data-at="${k}" class="${at==k?'on':''}">${v}${k=='jamoalar'&&S.teams.some(t=>t.status=='pending')?' •':''}</button>`).join('')}</div><div class="row"><button type="button" class="btn sm g2" data-act="reset">Namuna ma'lumotlarni tiklash</button>${MODE=='local'?'<button type="button" class="btn sm g2" data-act="alogout">Chiqish</button>':MODE=='fb'?'<button type="button" class="btn sm g2" data-act="fbout">Chiqish</button>':MODE=='srv'?'<button type="button" class="btn sm g2" data-act="srvout">Chiqish</button>':''}</div></div>`;
   if(at=='jamoalar'){
     h+=`<div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td>${t.players.length} ta</td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
@@ -750,6 +751,9 @@ const H={
     const iso=new Date().toISOString();
     const list=P0.hours.map(h=>({id:uid(),field:P0.field,date:P0.date,hour:h,name:P0.name,phone:P0.phone,price:price(h),prepaid:false,agreedAt:iso,status:'active'}));
     bookAdd(list).then(ok=>{if(!ok)return;myPhone=P0.phone;sel.clear();const hs=P0.hours;toast(`Band qilindi: ${fmtD(P0.date)}, ${hhm(hs[0])}–${hhm(hs[hs.length-1]+1)}`);renderAll()})},
+  async 'f-srvlogin'(f,d){try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:d.pass})});
+    if(!r.ok)return err(r.status==429?'Juda ko\'p urinish, birozdan keyin qayta urinib ko\'ring':'Parol noto\'g\'ri');
+    const j=await r.json();try{localStorage.setItem('fms-token',j.token)}catch(x){}OWNER=true;S.admin=true;navAdmin();if(LGok&&processAuto())saveLeague();renderAll();toast('Xush kelibsiz, admin!')}catch(x){err('Serverga ulanib bo\'lmadi')}},
   'f-my'(f,d){const p=normP(d.phone);if(!okPhone(p))return err('Telefon raqamni to\'g\'ri kiriting');myPhone=p;renderBand()},
   async 'f-adm'(f,d){const h=await hashPw(d.pass);const cur=pwGet();
     if(!cur){if(d.pass.length<6)return err('Parol kamida 6 belgi bo\'lsin');if(d.pass!==d.pass2)return err('Parollar bir xil emas');ls('fms-adminpw',h)}
@@ -814,6 +818,7 @@ document.addEventListener('click',ev=>{
   else if(a=='bcancel'){bookUpd(id.split(','),{status:'cancelled'}).then(()=>toast('Band bekor qilindi'))}
   else if(a=='fbin'){firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>err('Kirib bo\'lmadi: '+(x.code||'xato')))}
   else if(a=='fbout'){firebase.auth().signOut()}
+  else if(a=='srvout'){const t=srvTok();fetch('/api/logout',{method:'POST',headers:t?{Authorization:'Bearer '+t}:{}}).catch(()=>{});try{localStorage.removeItem('fms-token')}catch(x){}OWNER=false;navAdmin();renderAll()}
   else if(a=='initdb'){const nb=S.bookings;S=seed();S.bookings=nb;saveLeague().then(()=>toast('Liga boshlandi'))}
   else if(a=='mapall'){mapZoom=false;updateMap()}
   else if(a=='autotog'){S.autoSim=!S.autoSim;if(processAuto());save();renderAll()}
@@ -1058,6 +1063,26 @@ function subscribe(db,OK){
   db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...d.data(),id:d.id}));S.bookings=BK;liveRender()},()=>{});
   db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...d.data(),id:d.id}));mergeDb();liveRender()},()=>{});
 }
+const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
+function srvDB(){
+  const H=()=>{const t=srvTok();return t?{Authorization:'Bearer '+t}:{}};
+  const req=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json',...H()},body:b===undefined?undefined:JSON.stringify(b)});
+    if(!r.ok){const er=new Error('http '+r.status);er.code=r.status==403?'permission-denied':r.status==409?'taken':'unavailable';throw er}return r.json()};
+  const loaders=[];const es=new EventSource('/api/events');
+  es.onmessage=ev=>{let p='';try{p=JSON.parse(ev.data).path}catch(x){}loaders.forEach(l=>l.match(p)&&l.load())};
+  let first=true;es.onopen=()=>{if(first){first=false;return}loaders.forEach(l=>l.load())};
+  const docRef=p=>({set:d=>req('PUT','/api/doc/'+p,d),update:d=>req('PATCH','/api/doc/'+p,d),delete:()=>req('DELETE','/api/doc/'+p),
+    onSnapshot(next,error){const load=async()=>{try{const r=await fetch('/api/doc/'+p,{cache:'no-store'});if(r.status==404)return next({exists:false,metadata:{fromCache:false}});if(!r.ok)throw new Error('http');const d=await r.json();next({exists:true,data:()=>d,metadata:{fromCache:false}})}catch(x){error&&error(x)}};
+      loaders.push({match:x=>x==p,load});load();return()=>{}}});
+  return {doc:docRef,collection:c=>({doc:id=>docRef(c+'/'+id),
+    onSnapshot(next,error){const load=async()=>{try{const r=await fetch('/api/col/'+c,{cache:'no-store'});if(!r.ok)throw new Error('http');const a=await r.json();next({docs:a.map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}})}catch(x){error&&error(x)}};
+      loaders.push({match:x=>x.startsWith(c+'/'),load});load();return()=>{}}})};
+}
+async function initServer(){
+  try{const r=await fetch('/api/ping',{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(j.app!=='superliga')return false}catch(x){return false}
+  DB=srvDB();MODE='srv';S.bookings=[];BK=[];setBanner('Serverga ulanmoqda…');
+  try{const t=srvTok();if(t){const m=await (await fetch('/api/me',{headers:{Authorization:'Bearer '+t}})).json();OWNER=!!m.owner;if(!OWNER)localStorage.removeItem('fms-token')}}catch(x){}
+  navAdmin();subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");renderAll();route();return true}
 const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 async function initFirebase(){
   try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -1076,6 +1101,7 @@ async function initFirebase(){
       DB=db;MODE='db';S.bookings=[];BK=[];setBanner("Umumiy ma'lumotlar yuklanmoqda…");navAdmin();
       subscribe(db,"Umumiy rejim: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");renderAll();route();return}
   }
+  if(location.protocol.startsWith('http')&&await initServer())return;
   if(FIREBASE_CONFIG.projectId)initFirebase();
 }catch(x){}})();
 addEventListener('hashchange',route);

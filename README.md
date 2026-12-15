@@ -17,13 +17,19 @@ Mini-futbol ligasi va maydon band qilish uchun veb-sayt.
 super-liga/
 ├── index.html          # sayt (HTML, CSS, JavaScript — bitta faylda)
 ├── firestore.rules     # Firebase server bazasi xavfsizlik qoidalari
+├── server/             # o'z serveringiz uchun Node.js server (server/README.md)
 ├── README.md           # shu yo'riqnoma
 └── screenshots/        # sayt rasmlari
 ```
 
-**Texnologiyalar:** HTML5, CSS3, JavaScript (freymvorksiz), SVG grafika, Canvas animatsiya, Firebase (Firestore + Google Authentication), GitHub Pages.
+**Texnologiyalar:** HTML5, CSS3, JavaScript (freymvorksiz), SVG grafika, Canvas animatsiya, Node.js (server, Server-Sent Events), Firebase (Firestore + Google Authentication), GitHub Pages.
 
-Sayt bitta `index.html` fayldan iborat. Firebase sozlanmasa, ma'lumotlar faqat brauzerda saqlanadi (namuna rejimi). Firebase ulansa, hamma foydalanuvchi bir xil ma'lumotni ko'radi.
+**Uch xil ishlash rejimi** (sayt o'zi aniqlaydi):
+1. **O'z serveringiz** — `server/` papkasidagi Node.js server orqali ochilsa. O'rnatish: [server/README.md](server/README.md).
+2. **Firebase** — GitHub Pages'da, `FIREBASE_CONFIG` to'ldirilgan bo'lsa (pastdagi 2-bo'lim).
+3. **Namuna** — hech biri bo'lmasa, ma'lumotlar faqat brauzerda saqlanadi.
+
+Sayt bitta `index.html` fayldan iborat. Server yoki Firebase sozlanmasa, ma'lumotlar faqat brauzerda saqlanadi (namuna rejimi). Firebase ulansa, hamma foydalanuvchi bir xil ma'lumotni ko'radi.
 
 ---
 
