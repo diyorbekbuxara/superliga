@@ -889,13 +889,16 @@ const CL=[
  {id:'city',s:'Manchester City',era:'2022/23',fm:'3-2-4-1',src:'FIFA 23',c:['#6cabdd','#1c2c5b'],tx:'#0d1a3a',xi:[P_('Ederson',88,6,50),P_('Akanji',82,20,78),P_('Rúben Dias',88,18,50),P_('Aké',80,20,22),P_('Stones',83,38,64),P_('Rodri',87,38,36),P_('Bernardo',88,62,86),P_('De Bruyne',91,62,62),P_('Gündoğan',85,62,38),P_('Grealish',84,62,14),P_('Haaland',90,82,50)]}
 ];
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-let star=null,club=null,photo=null,pq='',boardDefault='';
-try{star=localStorage.getItem('fms-star');club=localStorage.getItem('fms-club');photo=localStorage.getItem('fms-photo')}catch(x){}
+let star=null,club=null,pq='',boardDefault='',PH={},DEFSTAR=null;
+try{star=localStorage.getItem('fms-star');club=localStorage.getItem('fms-club')}catch(x){}
+const canUp=()=>MODE=='local'||OWNER;
+const effStar=()=>star||DEFSTAR;
+const phGet=id=>{if(!id)return null;if(MODE=='local'){try{return localStorage.getItem('fms-ph-'+id)}catch(x){return null}}return PH[id]||null};
 const ls=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){return false}return true};
 const SIL='<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="20" cy="14" r="7" fill="#fff"/><path d="M6 36c1-8 7-12 14-12s13 4 14 12z" fill="#fff"/></svg>';
 const SHD=(a,b)=>`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M20 8v24" stroke="${b}" stroke-width="3"/></svg>`;
 function applyStar(){
-  const p=PL.find(x=>x.id==star),bg=$('#starbg'),root=document.documentElement;
+  const p=PL.find(x=>x.id==effStar()),bg=$('#starbg'),root=document.documentElement,photo=p?phGet(p.id):null;
   root.classList.toggle('has-star',!!(p||photo));
   $('#orb1').style.background=p?`linear-gradient(135deg,${p.c[0]},${p.c[1]})`:'rgba(255,255,255,.15)';
   $('#orb1').innerHTML=p?e(p.n||p.t.slice(0,3)):SIL;
@@ -942,35 +945,47 @@ function pickHTML(kind){
   const q=norm(pq.trim());
   if(kind=='p'){
     const l=PL.filter(p=>!q||norm(p.s+' '+p.f+' '+p.t+' '+p.k).includes(q));
-    return l.map(p=>`<button type="button" class="pi ${star==p.id?'on':''}" data-pick="p:${p.id}"><i style="background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${e(p.n||p.t.slice(0,2))}</i><span><b>${e(p.s)}</b><small>${e(p.f)} · ${e(p.k)}</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
+    return l.map(p=>`<button type="button" class="pi ${effStar()==p.id?'on':''}" data-pick="p:${p.id}"><i style="background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${e(p.n||p.t.slice(0,2))}</i><span><b>${e(p.s)}${phGet(p.id)?' <span class="badge b-ok" style="font-size:12px">rasm bor</span>':''}${DEFSTAR==p.id&&MODE!='local'?' <span class="badge b-w" style="font-size:12px">asosiy fon</span>':''}</b><small>${e(p.f)} · ${e(p.k)}</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
   }
   const l=CL.filter(c=>!q||norm(c.s+' '+c.era).includes(q));
   return l.map(c=>`<button type="button" class="pi ${club==c.id?'on':''}" data-pick="c:${c.id}"><i style="background:linear-gradient(135deg,${c.c[1]},${c.c[0]})">${SHD(c.c[0],c.c[1])}</i><span><b>${e(c.s)}</b><small>${e(c.era)} mavsumi · ${e(c.fm)} · ${e(c.src)} reytingi</small></span></button>`).join('')||'<p class="mut">Hech narsa topilmadi.</p>';
+}
+function pkActions(){
+  const id=effStar(),p=PL.find(x=>x.id==id);
+  if(!canUp())return `<p class="mut" style="margin:0;font-size:14px">Fon rasmlarini sayt egasi yuklaydi. Futbolchini tanlasangiz, uning uchun yuklangan rasm chiqadi.</p>${star?'<button type="button" class="btn sm g2" data-act="starx">Asosiy fonga qaytish</button>':''}`;
+  if(!p)return `<p class="mut" style="margin:0;font-size:14px">Rasm yuklash uchun avval ro'yxatdan futbolchini tanlang.</p>`;
+  return `<label class="btn sm" style="margin:0">${e(p.s)} uchun fon rasmini yuklash<input type="file" accept="image/*" id="pup" hidden></label>${phGet(id)?'<button type="button" class="btn sm g2" data-act="photox">Rasmni o\'chirish</button>':''}${MODE!='local'&&DEFSTAR!=id?'<button type="button" class="btn sm acc" data-act="defstar">Hamma uchun asosiy fon qilish</button>':''}<button type="button" class="btn sm g2" data-act="starx">Fonni olib tashlash</button>`;
 }
 function openPick(kind){
   pq='';const m=$('#modal');m.hidden=false;m.dataset.kind=kind;
   m.innerHTML=`<div class="card pk" role="dialog" aria-label="${kind=='p'?'Futbolchi tanlash':'Klub tanlash'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${kind=='p'?'Sevimli futbolchingiz':'Sevimli klubingiz'}</h3><button type="button" class="xb" data-act="close" aria-label="Yopish">×</button></div>
   <input id="pq" type="search" placeholder="${kind=='p'?'Qidirish: Ronaldo, Messi, Haaland…':'Qidirish: Real, Barcelona, Liverpool…'}" autocomplete="off">
   <div class="plist" id="plist">${pickHTML(kind)}</div>
-  <div class="row">${kind=='p'?`<label class="btn sm g2" style="margin:0">Fon uchun rasm yuklash<input type="file" accept="image/*" id="pup" hidden></label>${photo?'<button type="button" class="btn sm g2" data-act="photox">Rasmni o\'chirish</button>':''}<button type="button" class="btn sm g2" data-act="starx">Fonni olib tashlash</button>`:`<button type="button" class="btn sm g2" data-act="clubx">Oddiy sxemaga qaytarish</button>`}</div>
+  <div class="row" id="pkact">${kind=='p'?pkActions():`<button type="button" class="btn sm g2" data-act="clubx">Oddiy sxemaga qaytarish</button>`}</div>
   ${kind=='c'?'<p class="mut" style="margin:0;font-size:14px">Tarkib — o\'sha mavsumdagi Chempionlar ligasi finali asosiy tarkibi. Reyting — EA FIFA o\'yinidagi umumiy reyting (fifaindex va boshqa manbalar).</p>':''}</div>`;
   m.querySelector('#pq').focus();
 }
 document.addEventListener('input',ev=>{if(ev.target.id=='pq'){pq=ev.target.value;$('#plist').innerHTML=pickHTML($('#modal').dataset.kind)}});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.id!='pup'||!t.files[0])return;
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id!='pup'||!t.files[0]||!canUp())return;
+  const id=effStar();if(!id)return err('Avval futbolchini tanlang');
   const f=t.files[0];const img=new Image();const u=URL.createObjectURL(f);
-  img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    photo=c.toDataURL('image/jpeg',.82);if(!ls('fms-photo',photo))toast('Rasm katta: faqat shu safar ko\'rsatiladi',true);applyStar();$('#modal').hidden=true;toast('Rasm orqa fonga qo\'yildi')};
+  img.onload=async()=>{let side=1600,q=.78,data='';
+    do{const k=Math.min(1,side/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',q);side=Math.round(side*.8);q=Math.max(.55,q-.06)}while(data.length>235000&&side>500);
+    URL.revokeObjectURL(u);
+    if(MODE=='local'){if(!ls('fms-ph-'+id,data))return err('Rasm juda katta, kichikroq rasm tanlang')}
+    else{try{await DB.doc('photos/'+id).set({img:data});PH[id]=data;if(!DEFSTAR)await DB.doc('photos/default').set({star:id})}catch(x){return dbErr(x)}}
+    star=id;ls('fms-star',id);applyStar();$('#modal').hidden=true;toast(MODE=='local'?'Rasm orqa fonga qo\'yildi':'Rasm yuklandi: bu futbolchini tanlagan hamma shu rasmni ko\'radi')};
   img.onerror=()=>err('Rasmni ochib bo\'lmadi');img.src=u});
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-pick],[data-act=pickp],[data-act=pickc],[data-act=starx],[data-act=clubx],[data-act=photox]');if(!b)return;
+  const b=ev.target.closest('[data-pick],[data-act=pickp],[data-act=pickc],[data-act=starx],[data-act=clubx],[data-act=photox],[data-act=defstar]');if(!b)return;
   const a=b.dataset.act;
   if(a=='pickp')return openPick('p');if(a=='pickc')return openPick('c');
-  if(a=='starx'){star=null;photo=null;ls('fms-star');ls('fms-photo');applyStar();$('#modal').hidden=true;return}
-  if(a=='photox'){photo=null;ls('fms-photo');applyStar();openPick('p');return}
+  if(a=='starx'){star=null;ls('fms-star');if(OWNER&&MODE!='local'&&DEFSTAR){DEFSTAR=null;DB.doc('photos/default').delete().catch(dbErr)}applyStar();$('#modal').hidden=true;return}
+  if(a=='photox'){const id=effStar();if(!canUp()||!id)return;if(MODE=='local')ls('fms-ph-'+id);else{delete PH[id];DB.doc('photos/'+id).delete().catch(dbErr)}applyStar();openPick('p');return}
+  if(a=='defstar'){const id=effStar();if(!OWNER||!id)return;DEFSTAR=id;DB.doc('photos/default').set({star:id}).then(()=>toast('Endi hamma saytda shu futbolchi fonini ko\'radi')).catch(dbErr);openPick('p');return}
   if(a=='clubx'){club=null;ls('fms-club');applyClub();$('#modal').hidden=true;return}
   const [k,id]=b.dataset.pick.split(':');
-  if(k=='p'){star=id;ls('fms-star',id);applyStar();toast(PL.find(x=>x.id==id).f+' tanlandi')}
+  if(k=='p'){star=id;ls('fms-star',id);applyStar();toast(PL.find(x=>x.id==id).f+' tanlandi');if(canUp()){$('#plist').innerHTML=pickHTML('p');$('#pkact').innerHTML=pkActions();return}}
   else{club=id;ls('fms-club',id);applyClub();if(location.hash!='#bosh')location.hash='bosh';}
   $('#modal').hidden=true;
 });
@@ -1096,6 +1111,7 @@ function subscribe(db,OK){
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
   db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...d.data(),id:d.id}));S.bookings=BK;liveRender()},()=>{});
   db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...d.data(),id:d.id}));mergeDb();liveRender()},()=>{});
+  db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});applyStar()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
 function srvDB(){

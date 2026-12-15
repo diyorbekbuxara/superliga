@@ -44,7 +44,7 @@ setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000
 
 /* ---------- Yordamchilar ---------- */
 const SEG = /^[A-Za-z0-9_-]{1,64}$/;
-const COLLECTIONS = new Set(['league', 'bookings', 'apps']);
+const COLLECTIONS = new Set(['league', 'bookings', 'apps', 'photos']);   // photos: futbolchi fon rasmlari (faqat admin)
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 function send(res, code, body, headers = {}) {
   const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers };
@@ -77,7 +77,7 @@ function safeEqual(a, b) {
 // apps: hamma ariza yuboradi; ko'rib chiqish — admin.
 function allowed(op, col, oldDoc, newDoc, owner) {
   if (owner) return true;
-  if (col === 'league') return false;
+  if (col === 'league' || col === 'photos') return false;
   if (col === 'bookings') {
     if (op === 'set') return !oldDoc && isObj(newDoc) &&
       ['field', 'date', 'hour', 'name', 'phone'].every(k => newDoc[k] !== undefined) &&

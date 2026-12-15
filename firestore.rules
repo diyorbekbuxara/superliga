@@ -28,6 +28,12 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // Futbolchilar fon rasmlari: hamma ko'radi, faqat ega yuklaydi.
+    match /photos/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
     // Super Liga arizalari: hamma yuboradi, ko'rib chiqishni faqat ega qiladi.
     match /apps/{id} {
       allow read: if true;
