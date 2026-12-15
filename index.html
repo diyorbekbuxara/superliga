@@ -293,6 +293,8 @@ tr.top4 td:first-child{box-shadow:inset 3px 0 0 var(--pitch)}
 .crow{display:flex;flex-wrap:wrap;gap:10px}
 .cbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font-weight:700;font-size:17px}
 .cbtn svg{color:#34c759;flex:none}.cbtn.tg svg{color:#2aabee}.cbtn:hover{background:rgba(255,255,255,.14)}
+.pls summary{cursor:pointer;font-weight:700;white-space:nowrap}.pls[open] summary{margin-bottom:8px}
+.ptab{min-width:420px;font-size:14px}.ptab th,.ptab td{padding:6px 8px}
 .myb{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 </style>
 <div class="bandh"><div class="wrap"><h2>Maydon band qilish</h2><p>Maydon va kunni tanlang, bo'sh vaqtni belgilang, ismingiz va telefon raqamingizni qoldiring. Raqam SMS kod bilan tasdiqlanadi.</p></div></div>
@@ -637,6 +639,8 @@ function tableHTML(rows,short){
   if(short)return `<table><thead><tr><th>#</th><th>Jamoa</th><th>O'yin</th><th>Ochko</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap"><button type="button" class="tl" data-team="${r.t.id}">${bdg(r.t)}<b>${e(r.t.name)}</b></button></td><td>${r.o}</td><td class="pts">${r.p}</td></tr>`).join('')}</tbody></table>`;
   return `<div class="scroll"><table><thead><tr><th>#</th><th>Jamoa</th><th>O</th><th>G</th><th>D</th><th>M</th><th>To'plar</th><th>Farq</th><th>Ochko</th><th>Shakl</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i<2?'z1':''}"><td>${i+1}</td><td style="white-space:nowrap"><button type="button" class="tl" data-team="${r.t.id}">${bdg(r.t)}<b>${e(r.t.name)}</b></button></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td>${r.gf}:${r.ga}</td><td>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td><td class="pts">${r.p}</td><td>${formH(r.t.id)}</td></tr>`).join('')}</tbody></table></div><div class="zl"><span>Finalga yo'llanma (1–2 o'rin)</span></div>`;
 }
+function plStat(tid,name){const o={g:0,y:0,r:0,f:0,susp:false};curM().filter(m=>m.played).forEach(m=>{m.goals.forEach(g=>{if(g.team==tid&&g.player==name)o.g++});m.cards.forEach(c=>{if(c.team==tid&&c.player==name)c.type=='qizil'?o.r++:o.y++})});
+  S.fines.forEach(f=>{if(f.team==tid&&f.player==name&&!f.paid)o.f+=f.amount});o.susp=suspensions().some(x=>x.team==tid&&x.player==name&&(!x.match||!x.match.played));return o}
 function suspensions(){
   const out=[];const all=S.matches.slice().sort(byDT);
   all.filter(m=>m.played).forEach(m=>m.cards.filter(c=>c.type=='qizil').forEach(c=>{
@@ -764,7 +768,7 @@ function renderAdmin(){
   let h=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div class="tabs scroll" style="margin:0">${AT.map(([k,v])=>`<button type="button" data-at="${k}" class="${at==k?'on':''}">${v}${k=='jamoalar'&&S.teams.some(t=>t.status=='pending')?' •':''}</button>`).join('')}</div><div class="row"><button type="button" class="btn sm g2" data-act="reset">Namuna ma'lumotlarni tiklash</button>${MODE=='local'?'<button type="button" class="btn sm g2" data-act="alogout">Chiqish</button>':MODE=='fb'?'<button type="button" class="btn sm g2" data-act="fbout">Chiqish</button>':MODE=='srv'?'<button type="button" class="btn sm g2" data-act="srvout">Chiqish</button>':''}</div></div>`;
   if(at=='jamoalar'){
     h+=`<div class="card" style="margin-bottom:20px"><h3>Logotiplar</h3><div class="row"><span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.08)">${phGet('site')?`<img src="${phGet('site')}" alt="" style="width:44px;height:44px;object-fit:contain">`:LOGO_SVG}</span><label class="btn sm" style="margin:0" data-act="logoup" data-key="site">Sayt logotipini yuklash</label>${phGet('site')?'<button type="button" class="btn sm g2" data-act="logodel" data-key="site">O\'chirish</button>':''}</div><p class="mut" style="margin-bottom:0;font-size:14px">Jamoa gerbini almashtirish uchun pastdagi ro'yxatda «Gerb» tugmasini bosing. Klub logotiplari esa bosh sahifadagi «Klub» oynasida yuklanadi. Shaffof fonli PNG rasm eng yaxshi chiqadi.</p></div>
-    <div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td>${t.players.length} ta</td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='approved'?`<div class="row"><label class="btn sm g2" style="margin:0" data-act="logoup" data-key="team_${t.id}">Gerb</label>${phGet('team_'+t.id)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="team_${t.id}">Asl gerb</button>`:''}</div>`:''}${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td><details class="pls"><summary>${t.players.length} ta o'yinchi</summary><table class="ptab"><thead><tr><th>№</th><th>O'yinchi</th><th>Pozitsiya</th><th>Gol</th><th>Kart.</th><th>Jarima</th></tr></thead><tbody>${t.players.map(p=>{const st=plStat(t.id,p.name);return `<tr><td>${e(p.num)}</td><td><b>${e(p.name)}</b>${p.name==t.captain?' <span class="badge b-w" style="font-size:11px">kapitan</span>':''}${st.susp?' <span class="badge b-r" style="font-size:11px">chetlatilgan</span>':''}</td><td>${e(p.pos)}</td><td>${st.g}</td><td>${st.y?`<span class="badge b-w">${st.y}</span> `:''}${st.r?`<span class="badge b-r">${st.r}</span>`:''}${!st.y&&!st.r?'—':''}</td><td>${st.f?som(st.f):'—'}</td></tr>`}).join('')}</tbody></table></details></td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='approved'?`<div class="row"><label class="btn sm g2" style="margin:0" data-act="logoup" data-key="team_${t.id}">Gerb</label>${phGet('team_'+t.id)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="team_${t.id}">Asl gerb</button>`:''}</div>`:''}${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
   else if(at=='oyinlar'){
     const ap=S.teams.filter(t=>t.status=='approved');const o=ap.map(t=>`<option value="${t.id}">${e(t.name)}</option>`).join('');
@@ -775,7 +779,7 @@ function renderAdmin(){
   }
   else if(at=='jarimalar'){
     h+=`<div class="al"><form class="card" id="f-fine"><h3>Jarima berish</h3><div class="two" style="gap:12px">
-    <label>Kimga<select name="to" id="fto">${S.teams.filter(t=>t.status!='rejected').map(t=>`<option value="t:${t.id}">Jamoa: ${e(t.name)}</option>`).join('')}<option value="p">Telefon raqam bo'yicha (band qiluvchi)</option></select></label>
+    <label>Kimga<select name="to" id="fto">${S.teams.filter(t=>t.status=='approved').map(t=>`<optgroup label="${e(t.name)}"><option value="t:${t.id}"${fineTo=='t:'+t.id?' selected':''}>Butun jamoa: ${e(t.name)}</option>${t.players.map((p,i)=>`<option value="pl:${t.id}:${i}"${fineTo=='pl:'+t.id+':'+i?' selected':''}>№${e(p.num)} ${e(p.name)}${t.phone&&p.name==t.captain?' (kapitan)':''}</option>`).join('')}</optgroup>`).join('')}<optgroup label="Boshqa"><option value="p"${fineTo=='p'?' selected':''}>Telefon raqam bo'yicha (band qiluvchi)</option></optgroup></select></label>
     <label>Telefon raqam (agar raqam bo'yicha)<input name="phone" value="+998" inputmode="tel"></label>
     <label>Sabab<select name="reason" id="freason">${FR.map(([r])=>`<option>${e(r)}</option>`).join('')}</select></label>
     <label>Summa (so'm)<input name="amount" id="famount" type="number" min="0" step="1000" value="${FR[0][1]}" required></label></div><button class="btn red">Jarima yozish</button></form>
@@ -858,9 +862,10 @@ const H={
     const bad=[...res.sa,...res.sb,...res.cards.map(c=>c.player)].find(v=>isSusp(m.id,v));if(bad)return err(`${bad} bu o'yinda chetlatilgan`);
     m.ga=res.ga;m.gb=res.gb;m.played=true;m.goals=[...G(m.a,res.sa),...G(m.b,res.sb)];m.cards=res.cards.slice();
     const reds=m.cards.filter(c=>c.type=='qizil').length;res=null;processAuto();save();toast('Natija saqlandi. Jadval yangilandi'+(reds?'. Qizil kartochka olgan o\'yinchi keyingi o\'yindan avtomatik chetlatildi':''));renderAll()},
-  'f-fine'(f,d){let tgt={};
+  'f-fine'(f,d){let tgt={};fineTo=d.to;
     if(d.to=='p'){const p=normP(d.phone);if(!okPhone(p))return err('Telefon raqamni to\'g\'ri kiriting');tgt={phone:p,who:p}}
-    else{const t=team(d.to.slice(2));tgt={team:t.id,who:t.name}}
+    else if(d.to.startsWith('pl:')){const [,tid,ix]=d.to.split(':');const t=team(tid),pl=t&&t.players[+ix];if(!pl)return err('O\'yinchi topilmadi');tgt={team:t.id,player:pl.name,who:`${pl.name} (${t.name})`}}
+    else{const t=team(d.to.slice(2));if(!t)return err('Jamoa topilmadi');tgt={team:t.id,who:t.name}}
     const amt=Math.max(0,+d.amount||0);
     S.fines.push({id:uid(),...tgt,reason:d.reason,amount:amt,paid:false,date:today()});save();toast('Jarima yozildi');renderAll()}
 };
@@ -882,7 +887,7 @@ document.addEventListener('change',ev=>{const t=ev.target;onInput(ev);
   if(t.id=='freason'){const r=FR.find(x=>x[0]==t.value);if(r)$('#famount').value=r[1]}
 });
 
-let resetArm=0,upKey=null;
+let resetArm=0,upKey=null,fineTo='';
 function refreshImgs(){applyStar();applyClub();applyLogo();if(!$('#modal').hidden&&$('#pkact')){const k=$('#modal').dataset.kind;$('#plist').innerHTML=pickHTML(k);$('#pkact').innerHTML=k=='p'?pkActions():clubActions()}liveRender()}
 async function saveImg(key,data){if(MODE=='local'){if(!ls('fms-ph-'+key,data))return err('Rasm juda katta, kichikroq rasm tanlang')}else{try{await DB.doc('photos/'+key).set({img:data});PH[key]=data}catch(x){return dbErr(x)}}refreshImgs();toast('Logotip yuklandi')}
 async function delImg(key){if(MODE=='local')ls('fms-ph-'+key);else{try{await DB.doc('photos/'+key).delete();delete PH[key]}catch(x){return dbErr(x)}}refreshImgs();toast('Logotip o\'chirildi')}
