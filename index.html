@@ -370,6 +370,41 @@ footer .row{justify-content:space-between}footer a{color:#fff;opacity:.85;text-d
 .dbox{background:color-mix(in srgb,var(--acc) 25%,var(--card));border-radius:10px;padding:10px 12px}
 </style>
 <footer><div class="wrap row"><b style="font:800 22px 'Barlow Condensed'">Super Liga</b><nav class="row"><a href="#liga">Super Liga</a><a href="#band">Band qilish</a><a href="#qoidalar">Qoidalar</a></nav><span style="opacity:.8">Manzil va aloqa telefoni: o'zingiz kiritasiz</span></div><div class="wrap row sesw" style="margin-top:14px;font-size:14px"><span style="opacity:.8">Fasl ko'rinishi:</span><span class="row" id="sesw" style="gap:6px"></span></div></footer>
+<style>
+/* ===== Telefon uslubidagi tungi (qora) va kunduzgi (oq) rejim ===== */
+.top{backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);transition:background-color .35s}
+#nav a{transition:background-color .2s,color .2s}
+/* Tungi: qora */
+:root.tv-night{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#8e8e93;--line:#2c2c2e}
+.tv-night body{background:#000}
+.tv-night .top{background:rgba(0,0,0,.55);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.tv-night #nav a:hover{background:rgba(255,255,255,.08)}
+.tv-night #nav a.on{background:rgba(255,255,255,.14);box-shadow:inset 0 -3px 0 var(--acc)}
+.tv-night .view{--zc:#0a84ff;color:#f5f5f7;background:rgba(0,0,0,var(--ta,1))}
+.tv-night .view :is(.bandh,.hero){background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.35) 60%,rgba(0,0,0,.15)),var(--stad) center 62%/cover,#000}
+.tv-night .view :is(.bandh h2,.hero h1){background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff}
+.tv-night .view :is(.card,.fcard,.mrule,.step){background:#1c1c1e;border:1px solid #2c2c2e;color:#f5f5f7;box-shadow:none;backdrop-filter:none}
+.tv-night .view :is(th,.mut,.md){color:#8e8e93!important}.tv-night .view :is(td,.match,.bar-r){border-color:#2c2c2e}
+.tv-night .view tbody tr:hover{background:rgba(255,255,255,.04)}
+.tv-night .view .sc{background:#2c2c2e;box-shadow:none}
+.tv-night .view .tabs button{background:#1c1c1e;color:#f5f5f7;box-shadow:inset 0 0 0 1px #2c2c2e}.tv-night .view .tabs button.on{background:#fff;color:#000}
+.tv-night .view .btn:not(.acc):not(.g2):not(.red):not(.ghost){background:#0a84ff}
+.tv-night .view .bar-r i{background:#0a84ff}.tv-night .view .lnk{color:#0a84ff}
+.tv-night .view .fcard .num{color:#0a84ff!important}
+.tv-night .view input,.tv-night .view select{background:#2c2c2e;border-color:#3a3a3c;color:#fff}
+.tv-night footer{background:#000;box-shadow:inset 0 1px 0 #1c1c1e}
+/* Kunduzgi: oq */
+:root.tv-green{--bg:#f2f2f7;--card:#fff;--ink:#000;--mut:#6e6e73;--line:#e5e5ea}
+.tv-green body{background:#f2f2f7}
+.tv-green .top{background:rgba(255,255,255,.72);color:#000;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.tv-green .logo{color:#000}.tv-green .logo b{color:#0d5a34}.tv-green .logo svg circle{stroke:#000;stroke-width:1.5}
+.tv-green #nav a{color:#000;opacity:.75}.tv-green #nav a:hover{background:rgba(0,0,0,.05);opacity:1}
+.tv-green #nav a.on{opacity:1;background:rgba(0,0,0,.07);box-shadow:inset 0 -3px 0 #0d5a34}
+.tv-green .dnb{color:#000;border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.04)}.tv-green .dnb:hover{background:rgba(0,0,0,.08)}.tv-green .dnb path{fill:#5856d6}
+.tv-green .view :is(.card,.fcard,.mrule,.step){background:#fff;border-color:#e5e5ea}
+.tv-green footer{background:#fff;color:#000;box-shadow:inset 0 1px 0 #e5e5ea}.tv-green footer a{color:#000}
+.tv-green .sesw button{background:rgba(0,0,0,.06);color:#000}.tv-green .sesw button.on{background:var(--acc)}
+</style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="ov" id="modal" hidden></div>
 
