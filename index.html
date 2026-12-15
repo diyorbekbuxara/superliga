@@ -979,7 +979,7 @@ function pkActions(){
   const id=effStar(),p=PL.find(x=>x.id==id);
   if(!canUp())return `<p class="mut" style="margin:0;font-size:14px">Fon rasmlarini sayt egasi yuklaydi. Futbolchini tanlasangiz, uning uchun yuklangan rasm chiqadi.</p>${star?'<button type="button" class="btn sm g2" data-act="starx">Asosiy fonga qaytish</button>':''}`;
   if(!p)return `<p class="mut" style="margin:0;font-size:14px">Rasm yuklash uchun avval ro'yxatdan futbolchini tanlang.</p>`;
-  return `<label class="btn sm" style="margin:0">${e(p.s)} uchun fon rasmini yuklash<input type="file" accept="image/*" id="pup" hidden></label>${phGet(id)?'<button type="button" class="btn sm g2" data-act="photox">Rasmni o\'chirish</button>':''}${MODE!='local'&&DEFSTAR!=id?'<button type="button" class="btn sm acc" data-act="defstar">Hamma uchun asosiy fon qilish</button>':''}<button type="button" class="btn sm g2" data-act="starx">Fonni olib tashlash</button>`;
+  return `<p class="mut" style="margin:0;font-size:13px;width:100%">Tanlangan futbolchini yana bir marta bossangiz, oyna yopiladi.</p><label class="btn sm" style="margin:0">${e(p.s)} uchun fon rasmini yuklash<input type="file" accept="image/*" id="pup" hidden></label>${phGet(id)?'<button type="button" class="btn sm g2" data-act="photox">Rasmni o\'chirish</button>':''}${MODE!='local'&&DEFSTAR!=id?'<button type="button" class="btn sm acc" data-act="defstar">Hamma uchun asosiy fon qilish</button>':''}<button type="button" class="btn sm g2" data-act="starx">Fonni olib tashlash</button>`;
 }
 function openPick(kind){
   pq='';const m=$('#modal');m.hidden=false;m.dataset.kind=kind;
@@ -1010,6 +1010,7 @@ document.addEventListener('click',ev=>{
   if(a=='defstar'){const id=effStar();if(!OWNER||!id)return;DEFSTAR=id;DB.doc('photos/default').set({star:id}).then(()=>toast('Endi hamma saytda shu futbolchi fonini ko\'radi')).catch(dbErr);openPick('p');return}
   if(a=='clubx'){club=null;ls('fms-club');applyClub();$('#modal').hidden=true;return}
   const [k,id]=b.dataset.pick.split(':');
+  if(k=='p'&&id==effStar()){if(!star){star=id;ls('fms-star',id);applyStar()}$('#modal').hidden=true;return}
   if(k=='p'){star=id;ls('fms-star',id);applyStar();toast(PL.find(x=>x.id==id).f+' tanlandi');if(canUp()){$('#plist').innerHTML=pickHTML('p');$('#pkact').innerHTML=pkActions();return}}
   else{club=id;ls('fms-club',id);applyClub();if(location.hash!='#bosh')location.hash='bosh';setTimeout(()=>$('#clubsec').scrollIntoView({behavior:'smooth'}),120)}
   $('#modal').hidden=true;
