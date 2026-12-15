@@ -1,0 +1,38 @@
+rules_version = '2';
+// Super Liga — Firestore xavfsizlik qoidalari.
+// OWNER_UID_NI_SHU_YERGA_YOZING ni o'zingizning Firebase UID'ingiz bilan almashtiring
+// (index.html dagi OWNER_UID bilan bir xil bo'lsin).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null && request.auth.uid == "OWNER_UID_NI_SHU_YERGA_YOZING";
+    }
+
+    // Liga: jamoalar, o'yinlar, natijalar, jarimalar — hamma o'qiydi, faqat ega yozadi.
+    match /league/{doc} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Maydon bandlari: hamma band qila oladi va bekor qila oladi,
+    // to'lov belgisini va o'chirishni faqat ega qiladi.
+    match /bookings/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['field','date','hour','name','phone','status'])
+                    && request.resource.data.status == 'active'
+                    && request.resource.data.prepaid == false;
+      allow update: if isOwner()
+                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                        && request.resource.data.status == 'cancelled');
+      allow delete: if isOwner();
+    }
+
+    // Super Liga arizalari: hamma yuboradi, ko'rib chiqishni faqat ega qiladi.
+    match /apps/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.status == 'pending';
+      allow update, delete: if isOwner();
+    }
+  }
+}
