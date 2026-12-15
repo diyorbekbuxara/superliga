@@ -37,6 +37,7 @@ body,.card,.top,footer{transition:background-color .35s,color .35s}
 #nav{display:flex;gap:4px;margin-left:auto;white-space:nowrap}
 #nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;opacity:.82}
 #nav a.on{opacity:1;background:rgba(255,255,255,.12);box-shadow:inset 0 -3px 0 var(--acc)}
+.demo[hidden]{display:none!important}
 .demo{background:var(--acc);color:#1d2410;font-size:14px;padding:6px 0;text-align:center}
 @media(max-width:820px){.bar{flex-wrap:wrap;padding-block:8px;gap:6px}#nav{margin-left:0;width:100%;order:4}.dnb{margin-left:auto}}
 </style>
@@ -47,7 +48,7 @@ body,.card,.top,footer{transition:background-color .35s,color .35s}
       <a href="#bosh">Bosh sahifa</a><a href="#liga">Super Liga</a><a href="#band">Maydon band qilish</a><a href="#qoidalar">Qoidalar</a>
     </nav>
   </div>
-  <div class="demo" id="demo">Namuna versiya: ma'lumotlar faqat shu brauzerda saqlanadi, SMS kod haqiqiy emas.</div>
+  <div class="demo" id="demo" hidden>Namuna versiya: ma'lumotlar faqat shu brauzerda saqlanadi, SMS kod haqiqiy emas.</div>
 </header>
 <style>
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
