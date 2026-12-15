@@ -43,7 +43,6 @@ body,.card,.top,footer{transition:background-color .35s,color .35s}
 <header class="top">
   <div class="wrap bar">
     <a href="#bosh" class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff"/><path d="M15 8l5 3.6-1.9 6h-6.2L10 11.6z" fill="#0f1f17"/><path d="M15 2v6M20 11.6l6.5-2M18.1 17.6l4 5.4M11.9 17.6l-4 5.4M10 11.6l-6.5-2" stroke="#0f1f17" stroke-width="1.6"/></svg>Super Liga</a>
-    <button type="button" id="dn" class="dnb"></button>
     <nav id="nav" class="scroll">
       <a href="#bosh">Bosh sahifa</a><a href="#liga">Super Liga</a><a href="#band">Maydon band qilish</a><a href="#qoidalar">Qoidalar</a>
     </nav>
@@ -576,7 +575,7 @@ function crest(t,sz=30){
 }
 const bdg=t=>crest(t);
 function formH(id){const l=curM().filter(m=>m.played&&(m.a==id||m.b==id)).sort(byDT).slice(-5);if(!l.length)return '<span class="mut">—</span>';return `<span class="frm">${l.map(m=>{const gf=m.a==id?m.ga:m.gb,ga=m.a==id?m.gb:m.ga,r=gf>ga?'G':gf<ga?'M':'D';return `<i class="f${r}" title="${e(tn(m.a))} ${m.ga}:${m.gb} ${e(tn(m.b))}">${r}</i>`}).join('')}</span>`}
-let tv='night';try{tv=localStorage.getItem('fms-mode')=='day'?'green':'night'}catch(x){}
+let tv='night';
 function applyTv(){const r=document.documentElement;r.classList.remove('tv-night','tv-gold','tv-green');r.classList.add('tv-'+tv);r.style.colorScheme=tv=='night'?'dark':'light';const dn=$('#dn');if(dn){const n=tv=='night';dn.setAttribute('aria-label',n?'Kunduzgi rejimga o\'tish':'Tungi rejimga o\'tish');dn.title=n?'Kunduzgi rejim':'Tungi rejim';dn.innerHTML=n?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span>Kunduzgi</span>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#cfe0ff"/></svg><span>Tungi</span>'}const w=$('#tvsw');if(w)w.innerHTML='<span>Sayt dizayni:</span>'+TV.map(([k,v,g])=>`<button type="button" data-tv="${k}" class="${tv==k?'on':''}"><i style="background:${g}"></i>${v}</button>`).join('')}
 const TV=[['night','Yulduzli kecha','linear-gradient(135deg,#1c3a9e,#050a24)'],['gold','Oltin final','linear-gradient(135deg,#f0cf5e,#16120a)'],['green','Yashil maydon','linear-gradient(135deg,#16924f,#0a4729)']];
 document.addEventListener('click',ev=>{if(!ev.target.closest('#dn'))return;tv=tv=='night'?'green':'night';try{localStorage.setItem('fms-mode',tv=='night'?'night':'day')}catch(x){}applyTv();if(typeof applySeason=='function')applySeason();renderAll()});
