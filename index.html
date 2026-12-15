@@ -463,8 +463,9 @@ footer .row{justify-content:space-between}footer a{color:#fff;opacity:.85;text-d
 <script>
 /* ===== FIREBASE SOZLAMALARI (GitHub Pages uchun) =====
    README.md dagi yo'riqnoma bo'yicha to'ldiring. Bo'sh qolsa, sayt ma'lumotlarni faqat brauzerda saqlaydi. */
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
-const OWNER_UID=""; /* admin (sizning) Firebase UID'ingiz */
+const FIREBASE_CONFIG={apiKey:"AIzaSyBfYHNY4Ucs2-F5lRcBGxu2hgSh5Kyx3iU",authDomain:"superliga-ab25d.firebaseapp.com",projectId:"superliga-ab25d",storageBucket:"superliga-ab25d.firebasestorage.app",messagingSenderId:"632838138667",appId:"1:632838138667:web:6c3173f029c44f043f736e"};
+const OWNER_UID=""; /* ixtiyoriy */
+const OWNER_EMAIL="ahadovoff@gmail.com"; /* sayt egasining Google akkaunti */
 {
 const K='fms-v1',FEE=300000;
 const $=s=>document.querySelector(s);
@@ -761,7 +762,7 @@ const AT=[['jamoalar','Jamoalar'],['oyinlar',"O'yinlar"],['jarimalar','Jarimalar
 function renderAdmin(){
   const el=$('#admin-body');
   if(MODE=='srv'&&!OWNER){el.innerHTML=`<form class="card narrow" id="f-srvlogin"><h3>Admin paneliga kirish</h3><p class="mut">Admin paneli faqat sayt egasiga ochiq. Serverda o'rnatilgan admin parolini kiriting.</p><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`;return}
-  if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p>${OWNER_UID?'':`<p class="note">OWNER_UID hali kiritilmagan. Sizning UID: <code>${e(FBUSER.uid)}</code><br>Agar sayt egasi siz bo'lsangiz, shu UID'ni index.html dagi OWNER_UID ga va firestore.rules ga yozing.</p>`}<button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
+  if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p><button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
   if(MODE!='local'){if(!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneli yopiq</h3><p class="mut" style="margin:0">Admin paneli faqat sayt egasiga ochiq.</p></div>`;return}S.admin=true;
     if(LGok&&!LG){el.innerHTML=`<div class="card narrow"><h3>Liga hali boshlanmagan</h3><p class="mut">Server bazasi bo'sh. Namuna jamoalar va mavsum taqvimi bilan boshlash uchun bosing.</p><button type="button" class="btn acc" data-act="initdb">Ligani boshlash</button></div>`;return}}
   if(!S.admin){const has=!!pwGet();el.innerHTML=has?`<form class="card narrow" id="f-adm"><h3>Admin paneliga kirish</h3><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`:`<form class="card narrow" id="f-adm"><h3>Admin parolini o'rnating</h3><p class="mut">Bu birinchi kirish. Faqat o'zingiz biladigan parol qo'ying.</p><label>Yangi parol (kamida 6 belgi)<input type="password" name="pass" required minlength="6" autocomplete="new-password"></label><label>Parolni takrorlang<input type="password" name="pass2" required autocomplete="new-password"></label><button class="btn">Saqlash va kirish</button></form>`;return}
@@ -1220,7 +1221,7 @@ async function initFirebase(){
     await loadJs(B+'firebase-app-compat.js');await loadJs(B+'firebase-auth-compat.js');await loadJs(B+'firebase-firestore-compat.js');
     firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
-    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&!!OWNER_UID&&u.uid===OWNER_UID;navAdmin();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
+    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(!!OWNER_EMAIL&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER_EMAIL));navAdmin();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");
     renderAll();route();
   }catch(x){setBanner("Serverga ulanib bo'lmadi, ma'lumotlar faqat shu brauzerda saqlanadi.")}

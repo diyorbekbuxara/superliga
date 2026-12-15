@@ -1,12 +1,11 @@
 rules_version = '2';
 // Super Liga — Firestore xavfsizlik qoidalari.
-// OWNER_UID_NI_SHU_YERGA_YOZING ni o'zingizning Firebase UID'ingiz bilan almashtiring
-// (index.html dagi OWNER_UID bilan bir xil bo'lsin).
+// Sayt egasi: ahadovoff@gmail.com Google akkaunti (index.html dagi OWNER_EMAIL bilan bir xil).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isOwner() {
-      return request.auth != null && request.auth.uid == "OWNER_UID_NI_SHU_YERGA_YOZING";
+      return request.auth != null && request.auth.token.email == "ahadovoff@gmail.com" && request.auth.token.email_verified == true;
     }
 
     // Liga: jamoalar, o'yinlar, natijalar, jarimalar — hamma o'qiydi, faqat ega yozadi.
