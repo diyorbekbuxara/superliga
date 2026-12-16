@@ -567,6 +567,7 @@ function genSeason(st,startYmd){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||S.v!==4)S=seed();
+const SITE='https://diyorbekbuxara.github.io/superliga/';let RO=false;
 let MODE='local',DB=null,OWNER=false,LG=null,LGok=false,APPS=[],BK=[];
 const save=()=>{if(MODE=='local'){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}}else saveLeague()};
 let lgW=false,lgP=false;
@@ -705,7 +706,9 @@ function teamCard(t){
   ${d.length?`<div class="note" style="background:color-mix(in srgb,var(--red) 14%,var(--card))">To'lanmagan jarima: <b>${som(d.reduce((s,f)=>s+f.amount,0))}</b>. To'lanmaguncha jamoa o'yinga chiqa olmaydi.</div>`:''}
   <table class="stack"><thead><tr><th>№</th><th>O'yinchi</th><th>Pozitsiya</th></tr></thead><tbody>${t.players.map(p=>{const su=suspensions().some(x=>x.team==t.id&&x.player==p.name&&(!x.match||!x.match.played));return `<tr><td><b>${e(p.num)}</b></td><td>${e(p.name)}${su?' <span class="badge b-r">Keyingi o\'yindan chetlatilgan</span>':''}</td><td>${e(p.pos)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
+const roCard=(t,x)=>`<div class="card"><h3>${t}</h3><p class="mut">${x}</p><a class="btn acc" href="${SITE}" target="_blank" rel="noopener" style="display:inline-block">Asosiy saytni ochish</a><p class="mut" style="font-size:13px;margin-bottom:0">diyorbekbuxara.github.io/superliga</p></div>`;
 function teamForm(){
+  if(RO)return roCard("Ligaga qo'shilish","Ariza asosiy saytda yuboriladi: u yerda Gmail orqali tasdiqlanadi va to'g'ridan-to'g'ri adminga boradi.");
   if(!draft)draft={name:'',cap:'',phone:'+998',email:'',players:Array.from({length:5},()=>({name:'',num:'',pos:'Hujumchi'}))};
   const n=draft.players.length;
   return `<form class="card" id="f-team"><h3>Jamoa qo'shish</h3>
@@ -736,7 +739,8 @@ function renderBand(){
   <div class="legend"><span><i style="background:var(--card);box-shadow:inset 0 0 0 2px var(--line)"></i>Bo'sh</span><span><i style="background:var(--pitch)"></i>Siz tanlagan</span><span><i style="background:color-mix(in srgb,var(--red) 25%,var(--card))"></i>Band</span></div>`;
   if(!mapEl)mapEl=buildMap();$('#mapslot').replaceWith(mapEl);updateMap();
   const hs=[...sel].sort((a,b)=>a-b),tot=hs.reduce((s,h)=>s+price(h),0);
-  $('#band-form').innerHTML=!hs.length?`<h3>3. Ma'lumotlaringiz</h3><p class="mut" style="margin:0">Avval chap tomondan bir yoki bir nechta bo'sh vaqtni tanlang.</p>`:
+  if(RO){$('#band-form').innerHTML=roCard('3. Band qilish','Band qilish asosiy saytda: Gmail orqali tasdiqlanadi va adminga darhol keladi. Bu oyna faqat ko\'rish uchun.')}
+  else $('#band-form').innerHTML=!hs.length?`<h3>3. Ma'lumotlaringiz</h3><p class="mut" style="margin:0">Avval chap tomondan bir yoki bir nechta bo'sh vaqtni tanlang.</p>`:
   `<form id="f-book"><h3>3. Ma'lumotlaringiz</h3>
    ${hs.map(h=>`<div class="sum"><span>${e(fn(bField))} · ${fmtD(bDate)} · ${pad(h)}:00–${pad((h+1)%24)}:00</span><b>${som(price(h))}</b></div>`).join('')}
    <div class="row" style="justify-content:space-between;margin:12px 0"><span>Jami</span><span class="tot">${som(tot)}</span></div>
@@ -748,6 +752,7 @@ function renderBand(){
    ${rulesBox()}
    <button class="btn acc" style="width:100%">Band qilish</button></form>`;
   const my=myPhone?groupB(S.bookings.filter(b=>b.phone==myPhone&&b.status=='active'&&start(b)>now)):[];
+  if(RO){$('#band-my').innerHTML='';$('#band-my').hidden=true;return}
   $('#band-my').innerHTML=`<form id="f-my"><h3>Mening bandlarim</h3><div class="row"><input name="phone" value="${e(myPhone||'+998')}" inputmode="tel" style="flex:1 1 180px" aria-label="Telefon raqam"><button class="btn g2">Ko'rish</button></div></form>
   ${myPhone?(my.length?my.map(g=>{const left=(start({date:g.date,hour:g.from})-now)/36e5;return `<div class="myb"><div><b>${fmtD(g.date)} · ${hhm(g.from)}–${hhm(g.to)}</b> <span class="mut">${e(fn(g.field))}</span><br><span class="badge b-ok">Tasdiqlangan</span> <span class="mut" style="font-size:13px">${g.to-g.from} soat · ${som(g.price)}, o'yindan keyin naqd</span></div>${left>=3?`<button type="button" class="btn sm g2" data-act="cancel" data-id="${g.ids.join(',')}">Bekor qilish</button>`:'<span class="mut" style="font-size:14px">3 soatdan kam qoldi, bekor qilib bo\'lmaydi</span>'}</div>`}).join(''):'<p class="mut">Bu raqamga faol band topilmadi.</p>'):'<p class="mut" style="margin-bottom:0">Telefon raqamingizni kiriting.</p>'}`;
 }
@@ -764,6 +769,7 @@ function openSms(){
 const AT=[['jamoalar','Jamoalar'],['oyinlar',"O'yinlar"],['jarimalar','Jarimalar'],['bandlar','Bandlar'],['arxiv','Arxiv']];
 function renderAdmin(){
   const el=$('#admin-body');
+  if(RO){el.innerHTML=`<div class="narrow">${roCard('Admin paneli asosiy saytda','Bandlar, arizalar, arxiv va barcha o\'zgarishlar asosiy saytdagi Admin panelida. U yerga Diyorbek Gmail akkaunti bilan kiring.')}</div>`;return}
   if(MODE=='srv'&&!OWNER){el.innerHTML=`<form class="card narrow" id="f-srvlogin"><h3>Admin paneliga kirish</h3><p class="mut">Admin paneli faqat sayt egasiga ochiq. Serverda o'rnatilgan admin parolini kiriting.</p><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`;return}
   if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p><button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
   if(MODE!='local'){if(!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneli yopiq</h3><p class="mut" style="margin:0">Admin paneli faqat sayt egasiga ochiq.</p></div>`;return}S.admin=true;
@@ -1317,8 +1323,8 @@ async function initFirebase(){
   if(window.claude&&window.claude.use){
     const db=await window.claude.use('db');
     if(db){const u=await window.claude.use('user');OWNER=(await u?.isOwner())??false;
-      DB=db;MODE='db';S.bookings=[];BK=[];setBanner("Umumiy ma'lumotlar yuklanmoqda…");navAdmin();
-      subscribe(db,"Umumiy rejim: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");renderAll();route();return}
+      DB=db;MODE='db';RO=true;S.bookings=[];BK=[];setBanner("Umumiy ma'lumotlar yuklanmoqda…");navAdmin();
+      subscribe(db,"Bu ko'rish nusxasi. Band qilish, ariza va Admin paneli asosiy saytda: diyorbekbuxara.github.io/superliga");renderAll();route();return}
   }
   if(location.protocol.startsWith('http')&&await initServer())return;
   if(FIREBASE_CONFIG.projectId)initFirebase();
