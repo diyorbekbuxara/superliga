@@ -1306,7 +1306,7 @@ async function fbSeed(){if(SEEDED)return;SEEDED=true;try{const sn=await DB.doc('
 async function initFirebase(){
   try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
     await loadJs(B+'firebase-app-compat.js');await loadJs(B+'firebase-auth-compat.js');await loadJs(B+'firebase-firestore-compat.js');
-    firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';S.bookings=[];BK=[];
+    firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';try{firebase.auth().languageCode='uz'}catch(x){}S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
     firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(u.emailVerified&&OWNER_EMAILS.includes((u.email||'').toLowerCase())));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");
