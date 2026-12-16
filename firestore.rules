@@ -5,7 +5,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isOwner() {
-      return request.auth != null && request.auth.token.email in ["diyorbekshukurov33@gmail.com", "ahadovoff@gmail.com"] && request.auth.token.email_verified == true;
+      return request.auth != null && request.auth.token.email == "diyorbekshukurov33@gmail.com" && request.auth.token.email_verified == true;
     }
 
     // Liga: jamoalar, o'yinlar, natijalar, jarimalar — hamma o'qiydi, faqat ega yozadi.
