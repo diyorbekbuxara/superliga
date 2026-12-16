@@ -461,10 +461,15 @@ footer .row{justify-content:space-between}footer a{color:#fff;opacity:.85;text-d
 .has-star #v-home .bhint{text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .tv-night.has-star #v-home .fcard{background:rgba(18,18,20,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .has-star #v-home .fcard :is(h3,li){text-shadow:0 1px 6px rgba(0,0,0,.6)}
-@media (max-width:820px),(hover:none){*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.has-star :is(.card,.fcard,.mrule,.step,.clubsec,.tabs button:not(.on),.pick button:not(.on)){background:rgba(18,18,20,.86)!important}
-.on-band #v-band :is(.card,.slot,.pick button,.myb){background:rgba(16,22,18,.82)!important}
-.top{background:rgba(0,0,0,.72)!important}}
+@media (max-width:820px),(hover:none){
+/* telefonda: shisha ko'rinish, lekin og'ir blur faqat katta kartochkalarda */
+:is(.tabs button,.pick button,.slot,.btn,.badge,.chip,#nav a,.myb,.prow,td,th,tr)::before,:is(.tabs button,.pick button,.slot,.btn,.badge,.chip,#nav a,.myb,.prow){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.has-star :is(.card,.fcard,.mrule,.step,.clubsec){background:rgba(22,22,26,.42)!important;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:blur(7px) saturate(150%)!important;-webkit-backdrop-filter:blur(7px) saturate(150%)!important;box-shadow:0 8px 28px rgba(0,0,0,.28)!important}
+.has-star :is(.tabs button:not(.on),.pick button:not(.on)){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)}
+.on-band #v-band :is(.card){background:rgba(255,255,255,.1)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
+.on-band #v-band :is(.slot,.pick button,.myb){background:rgba(255,255,255,.1)!important}
+.has-star table tr{background:transparent}
+.top{background:rgba(0,0,0,.45)!important}}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="ov" id="modal" hidden></div>
