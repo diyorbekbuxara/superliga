@@ -474,6 +474,7 @@ footer .row{justify-content:space-between}footer a{color:#fff;opacity:.85;text-d
    README.md dagi yo'riqnoma bo'yicha to'ldiring. Bo'sh qolsa, sayt ma'lumotlarni faqat brauzerda saqlaydi. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyBfYHNY4Ucs2-F5lRcBGxu2hgSh5Kyx3iU",authDomain:"superliga-ab25d.firebaseapp.com",projectId:"superliga-ab25d",storageBucket:"superliga-ab25d.firebasestorage.app",messagingSenderId:"632838138667",appId:"1:632838138667:web:6c3173f029c44f043f736e"};
 const OWNER_UID=""; /* ixtiyoriy */
+const EMAILJS={publicKey:"",serviceId:"",templateId:""}; /* Gmail kod yuborish (emailjs.com) */
 const OWNER_EMAILS=["diyorbekshukurov33@gmail.com"]; /* sayt egasining Google akkaunti */
 {
 const K='fms-v1',FEE=300000;
@@ -780,7 +781,7 @@ function renderAdmin(){
   const el=$('#admin-body');
   if(RO){el.innerHTML=`<div class="narrow">${roCard('Admin paneli asosiy saytda','Bandlar, arizalar, arxiv va barcha o\'zgarishlar asosiy saytdagi Admin panelida. U yerga Diyorbek Gmail akkaunti bilan kiring.')}</div>`;return}
   if(MODE=='srv'&&!OWNER){el.innerHTML=`<form class="card narrow" id="f-srvlogin"><h3>Admin paneliga kirish</h3><p class="mut">Admin paneli faqat sayt egasiga ochiq. Serverda o'rnatilgan admin parolini kiriting.</p><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`;return}
-  if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p><button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
+  if(MODE=='fb'&&!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneliga kirish</h3>${FBUSER&&!FBUSER.isAnonymous?`<p>Siz <b>${e(FBUSER.email||'')}</b> sifatida kirdingiz, lekin sayt egasi emassiz.</p><button type="button" class="btn g2" data-act="fbout">Chiqish</button>`:`<p class="mut">Admin paneli faqat sayt egasiga ochiq. Google akkauntingiz bilan kiring.</p><button type="button" class="btn" data-act="fbin">Google bilan kirish</button>`}</div>`;return}
   if(MODE!='local'){if(!OWNER){el.innerHTML=`<div class="card narrow"><h3>Admin paneli yopiq</h3><p class="mut" style="margin:0">Admin paneli faqat sayt egasiga ochiq.</p></div>`;return}S.admin=true;
     if(LGok&&!LG){el.innerHTML=`<div class="card narrow"><h3>Liga hali boshlanmagan</h3><p class="mut">Server bazasi bo'sh. Namuna jamoalar va mavsum taqvimi bilan boshlash uchun bosing.</p><button type="button" class="btn acc" data-act="initdb">Ligani boshlash</button></div>`;return}}
   if(!S.admin){const has=!!pwGet();el.innerHTML=has?`<form class="card narrow" id="f-adm"><h3>Admin paneliga kirish</h3><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`:`<form class="card narrow" id="f-adm"><h3>Admin parolini o'rnating</h3><p class="mut">Bu birinchi kirish. Faqat o'zingiz biladigan parol qo'ying.</p><label>Yangi parol (kamida 6 belgi)<input type="password" name="pass" required minlength="6" autocomplete="new-password"></label><label>Parolni takrorlang<input type="password" name="pass2" required autocomplete="new-password"></label><button class="btn">Saqlash va kirish</button></form>`;return}
@@ -939,6 +940,13 @@ const H2={
     S.fines.push({id:uid(),...tgt,reason:d.reason,amount:amt,paid:false,date:today()});save();toast('Jarima yozildi');renderAll()}
 };
 Object.assign(H,H2);
+H['f-code']=async(f,d)=>{if(!pend||!OTP||OTP.email!=pend.email)return err('Avval kod so\'rang');
+  if(Date.now()>OTP.exp)return err('Kod muddati tugadi. «Qayta yuborish» ni bosing');
+  if(++OTP.tries>5)return err('Juda ko\'p urinish. «Qayta yuborish» ni bosing');
+  const c=String(d.code||'').replace(/\D/g,'');if(c.length!=6)return err('6 xonali kodni kiriting');
+  if(await sha(c+'|'+pend.email)!==OTP.h)return err('Kod noto\'g\'ri');
+  try{if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously()}catch(x){return err('Ulanib bo\'lmadi: '+(x.code||'xato'))}
+  VERIFIED.add(pend.email);OTP=null;finishPend()};
 /* ---------- GMAIL TASDIQLASH ---------- */
 const normE=v=>String(v||'').trim().toLowerCase();
 const okE=v=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v);
@@ -946,10 +954,23 @@ const mpw=em=>'SL!'+em.split('').reverse().join('')+'#2026x';
 let mPoll=null,mSentAt=0;
 function stopPoll(){if(mPoll){clearInterval(mPoll);mPoll=null}}
 const curE=()=>{const u=MODE=='fb'&&firebase.auth().currentUser;return u&&u.emailVerified?normE(u.email):''};
+let OTP=null;const VERIFIED=new Set();
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function ensureEJ(){if(!window.emailjs)await loadJs('https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js');emailjs.init({publicKey:EMAILJS.publicKey})}
+async function sendCode(){const em=pend.email;const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+  await ensureEJ();await emailjs.send(EMAILJS.serviceId,EMAILJS.templateId,{to_email:em,code,name:pend.name||(pend.team&&pend.team.captain)||''});
+  OTP={h:await sha(code+'|'+em),email:em,exp:Date.now()+10*60e3,tries:0,sent:Date.now()}}
+function openCode(){const m=$('#modal');m.hidden=false;
+  m.innerHTML=`<form class="card" id="f-code"><h3>Gmail'ni tasdiqlash</h3><p><b>${e(pend.email)}</b> manziliga 6 xonali kod yuborildi. Xat ko'rinmasa «Spam» papkasini ham qarang. Kod 10 daqiqa amal qiladi.</p>
+  <input name="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" required aria-label="Gmail kod" autocomplete="one-time-code" placeholder="••••••" style="font-size:24px;letter-spacing:.4em;text-align:center">
+  <div class="row"><button class="btn acc">Tasdiqlash</button><button type="button" class="btn g2" data-act="cresend">Qayta yuborish</button><button type="button" class="btn g2" data-act="close">Bekor qilish</button></div></form>`;
+  m.querySelector('input').focus()}
+async function ejErr(x){err('Kod yuborilmadi: '+((x&&(x.text||x.message))||'internetni tekshiring'))}
 async function startMail(){
   if(!pend)return;const em=pend.email;
   if(MODE!='fb'){pend.code=String(100000+Math.floor(Math.random()*900000));openMailDemo();return}
-  if(OWNER||curE()==em)return finishPend();
+  if(OWNER||curE()==em||VERIFIED.has(em))return finishPend();
+  if(EMAILJS.publicKey){try{toast('Kod yuborilmoqda…');await sendCode();openCode()}catch(x){ejErr(x)}return}
   const A=firebase.auth();
   try{
     if(A.currentUser&&normE(A.currentUser.email)!=em)await A.signOut();
@@ -1031,6 +1052,7 @@ document.addEventListener('click',ev=>{
   else if(a=='cancel'){const ids=id.split(',');const x=S.bookings.find(y=>y.id==ids[0]);if(!x)return;if((start(x)-new Date())/36e5<3)return err('O\'yinga 3 soatdan kam qoldi, bekor qilib bo\'lmaydi');
     if(MODE=='fb'&&!OWNER&&x.email){pend={kind:'cancel',ids,email:x.email};startMail();return}bookUpd(ids,{status:'cancelled'}).then(()=>toast('Band bekor qilindi'))}
   else if(a=='mresend'){resendMail()}
+  else if(a=='cresend'){if(OTP&&Date.now()-OTP.sent<30000)return err('Kod yuborildi. 30 soniyadan keyin qayta yuborish mumkin');sendCode().then(()=>toast('Yangi kod yuborildi')).catch(ejErr)}
   else if(a=='mgoogle'){googleVerify()}
   else if(a=='mcheck'){checkMail(true)}
   else if(a=='approve'||a=='reject'){const t=team(id);if(!t)return;teamDecide(t,a=='approve');toast(a=='approve'?`${t.name} Super Ligaga qo'shildi, keyingi mavsumdan o'ynaydi`:`${t.name} arizasi rad etildi`)}
