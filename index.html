@@ -2,6 +2,11 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Futbol musobaqalarini boshqarish tizimi</title>
 <meta name="claude:search" content="Mini-futbol Super Ligasi va maydon band qilish uchun ikki bo'limli veb-sayt namunasi. Foydalanuvchi ro'yxatdan o'tib 5–7 kishilik jamoa qo'shadi, turnir jadvali, o'yinlar, bombardirlar va jarimalarni ko'radi, kalendardan maydon vaqtini band qiladi. Yashil futbol maydoni uslubidagi sport sayti, qoidalar sahifasi va admin paneli bilan.">
@@ -1046,12 +1051,15 @@ const CL=[
  {id:'city',s:'Manchester City',era:'2022/23',fm:'3-2-4-1',src:'FIFA 23',c:['#6cabdd','#1c2c5b'],tx:'#0d1a3a',xi:[P_('Ederson',88,6,50),P_('Akanji',82,20,78),P_('Rúben Dias',88,18,50),P_('Aké',80,20,22),P_('Stones',83,38,64),P_('Rodri',87,38,36),P_('Bernardo',88,62,86),P_('De Bruyne',91,62,62),P_('Gündoğan',85,62,38),P_('Grealish',84,62,14),P_('Haaland',90,82,50)]}
 ];
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-let star=null,club=null,pq='',boardDefault='',PH={},DEFSTAR=null;
+let star=null,club=null,pq='',boardDefault='',PH={},DEFSTAR=null,PHC=false;
+/* telefon tez ochilishi uchun: oxirgi yuklangan rasmlar shu qurilmada saqlanadi */
+if(typeof FIREBASE_CONFIG!='undefined'&&FIREBASE_CONFIG.projectId&&!(window.claude&&window.claude.use)){try{const c=JSON.parse(localStorage.getItem('fms-phc')||'null');if(c&&c.p){PH=c.p;DEFSTAR=c.d||null;PHC=true}}catch(x){}}
+const phCache=()=>{try{localStorage.setItem('fms-phc',JSON.stringify({d:DEFSTAR,p:PH}))}catch(x){try{const k=bgStar();localStorage.setItem('fms-phc',JSON.stringify({d:DEFSTAR,p:k&&PH[k]?{[k]:PH[k]}:{}}))}catch(y){}}};
 try{star=localStorage.getItem('fms-star');club=localStorage.getItem('fms-club')}catch(x){}
 const canUp=()=>MODE=='local'||OWNER;
 const effStar=()=>star||DEFSTAR;
 const bgStar=()=>{const s1=star||DEFSTAR;if(!s1||!phGet(s1)){if(DEFSTAR&&phGet(DEFSTAR))return DEFSTAR;if(MODE!='local'){const any=PL.find(x=>phGet(x.id));if(any)return any.id}}return s1};
-const phGet=id=>{if(!id)return null;if(MODE=='local'){try{return localStorage.getItem('fms-ph-'+id)}catch(x){return null}}return PH[id]||null};
+const phGet=id=>{if(!id)return null;if(MODE=='local'&&!PHC){try{return localStorage.getItem('fms-ph-'+id)}catch(x){return null}}return PH[id]||null};
 const ls=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){return false}return true};
 const SIL='<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="20" cy="14" r="7" fill="#fff"/><path d="M6 36c1-8 7-12 14-12s13 4 14 12z" fill="#fff"/></svg>';
 const SHD=(a,b)=>`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M20 8v24" stroke="${b}" stroke-width="3"/></svg>`;
@@ -1136,8 +1144,8 @@ document.addEventListener('input',ev=>{if(ev.target.id=='pq'){pq=ev.target.value
 document.addEventListener('change',ev=>{const t=ev.target;if(t.id!='pup'||!t.files[0]||!canUp())return;
   const id=effStar();if(!id)return err('Avval futbolchini tanlang');
   const f=t.files[0];const img=new Image();const u=URL.createObjectURL(f);
-  img.onload=async()=>{let side=1600,q=.78,data='';
-    do{const k=Math.min(1,side/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',q);side=Math.round(side*.8);q=Math.max(.55,q-.06)}while(data.length>235000&&side>500);
+  img.onload=async()=>{let side=1280,q=.74,data='';
+    do{const k=Math.min(1,side/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/webp',q);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/jpeg',q);side=Math.round(side*.85);q=Math.max(.55,q-.05)}while(data.length>150000&&side>500);
     URL.revokeObjectURL(u);
     if(MODE=='local'){if(!ls('fms-ph-'+id,data))return err('Rasm juda katta, kichikroq rasm tanlang')}
     else{try{await DB.doc('photos/'+id).set({img:data});PH[id]=data;if(!DEFSTAR)await DB.doc('photos/default').set({star:id})}catch(x){return dbErr(x)}}
@@ -1281,7 +1289,7 @@ function subscribe(db,OK){
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
   db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
   db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
-  db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});refreshImgs()},()=>{});
+  db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});PHC=true;if(MODE=='fb')phCache();refreshImgs()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
 function srvDB(){
@@ -1303,7 +1311,7 @@ async function initServer(){
   DB=srvDB();MODE='srv';S.bookings=[];BK=[];setBanner('Serverga ulanmoqda…');
   try{const t=srvTok();if(t){const m=await (await fetch('/api/me',{headers:{Authorization:'Bearer '+t}})).json();OWNER=!!m.owner;if(!OWNER)localStorage.removeItem('fms-token')}}catch(x){}
   navAdmin();subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");renderAll();route();return true}
-const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.async=false;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 let SEEDED=false;
 async function fbSeed(){if(SEEDED)return;SEEDED=true;try{const sn=await DB.doc('league/state').get({source:'server'});if(sn.exists)return;
   const r=await fetch('https://raw.githubusercontent.com/diyorbekbuxara/superliga/seedtmp/seed.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
@@ -1312,9 +1320,10 @@ async function fbSeed(){if(SEEDED)return;SEEDED=true;try{const sn=await DB.doc('
   if(d.league)await DB.doc('league/state').set(d.league);toast("Jadval va rasmlar yangi bazaga ko'chirildi")}catch(x){}}
 async function initFirebase(){
   try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
-    await loadJs(B+'firebase-app-compat.js');await loadJs(B+'firebase-auth-compat.js');await loadJs(B+'firebase-firestore-compat.js');
+    await Promise.all([loadJs(B+'firebase-app-compat.js'),loadJs(B+'firebase-auth-compat.js'),loadJs(B+'firebase-firestore-compat.js')]);
     firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';try{firebase.auth().languageCode='uz'}catch(x){}S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
+    if(!PHC)DB.doc('photos/default').get().then(d=>{const dv=d.exists?d.data().star:null;if(!DEFSTAR)DEFSTAR=dv;const id=star&&PH[star]?null:(dv||star);if(id&&!PH[id])return DB.doc('photos/'+id).get().then(x=>{const v=x.exists?x.data():null;if(v&&v.img&&!PH[id]){PH[id]=v.img;PHC=true;applyStar()}})}).catch(()=>{});
     firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(u.emailVerified&&OWNER_EMAILS.includes((u.email||'').toLowerCase())));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");
     renderAll();route();
