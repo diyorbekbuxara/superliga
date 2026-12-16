@@ -48,7 +48,7 @@ body,.card,.top,footer{transition:background-color .35s,color .35s}
       <a href="#bosh">Bosh sahifa</a><a href="#liga">Super Liga</a><a href="#band">Maydon band qilish</a><a href="#qoidalar">Qoidalar</a>
     </nav>
   </div>
-  <div class="demo" id="demo" hidden>Namuna versiya: ma'lumotlar faqat shu brauzerda saqlanadi, SMS kod haqiqiy emas.</div>
+  <div class="demo" id="demo" hidden>Namuna versiya: ma'lumotlar faqat shu brauzerda saqlanadi, Gmail kod haqiqiy emas.</div>
 </header>
 <style>
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
@@ -199,7 +199,7 @@ tr.z1 td:first-child{box-shadow:inset 4px 0 0 var(--zc,#0d5a34)}
 <div class="wrap">
   <div class="feat">
     <div class="fcard"><span class="num">01</span><h3>Super Liga</h3><ul><li>Kapitan ismi va raqamini yozib, 5–7 kishilik jamoa qo'shing</li><li>Turnir jadvali, o'yinlar taqvimi, bombardirlar</li><li>Kartochkalar va jarimalar ochiq ko'rinadi</li></ul><a class="btn" href="#liga" data-lt="royxat">Super Ligaga qo'shilish</a></div>
-    <div class="fcard"><span class="num">02</span><h3>Maydon band qilish</h3><ul><li>Kalendardan bo'sh vaqtni tanlang</li><li>Ism va telefon raqam, SMS kod bilan tasdiqlash</li><li>Toshkentdagi 4 ta maydon, xaritada joylashuvi bilan</li></ul><a class="btn" href="#band">Vaqt band qilish</a></div>
+    <div class="fcard"><span class="num">02</span><h3>Maydon band qilish</h3><ul><li>Kalendardan bo'sh vaqtni tanlang</li><li>Ism, telefon va Gmail, Gmail orqali tasdiqlash</li><li>Toshkentdagi 4 ta maydon, xaritada joylashuvi bilan</li></ul><a class="btn" href="#band">Vaqt band qilish</a></div>
   </div>
   <section id="clubsec" class="clubsec" hidden><h2 style="font-size:32px">Sevimli klubingiz tarkibi</h2><div class="bwrap"><div id="bhead"></div><div id="board">    <svg viewBox="0 0 600 380" role="img" aria-label="Mini-futbol maydoni, ikki jamoa o'yinchilari">
       <rect width="600" height="380" rx="20" fill="#16924f"/>
@@ -297,7 +297,7 @@ tr.top4 td:first-child{box-shadow:inset 3px 0 0 var(--pitch)}
 .ptab{min-width:420px;font-size:14px}.ptab th,.ptab td{padding:6px 8px}
 .myb{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 </style>
-<div class="bandh"><div class="wrap"><h2>Maydon band qilish</h2><p>Maydon va kunni tanlang, bo'sh vaqtni belgilang, ismingiz va telefon raqamingizni qoldiring. Raqam SMS kod bilan tasdiqlanadi.</p></div></div>
+<div class="bandh"><div class="wrap"><h2>Maydon band qilish</h2><p>Maydon va kunni tanlang, bo'sh vaqtni belgilang, ismingiz, telefon raqamingiz va Gmail manzilingizni qoldiring. Band Gmail orqali tasdiqlanadi.</p></div></div>
 <div class="wrap sec">
   <p class="mut" style="margin-top:0">Maydon nomlari, joylashuvi va narxlari namuna: tuman markazlariga yaqin taxminiy nuqtalar. Narx 18:00 gacha soatiga 150 000 so'm, 18:00 dan keyin 200 000 so'm.</p>
   <div class="bgrid">
@@ -357,7 +357,7 @@ tr.top4 td:first-child{box-shadow:inset 3px 0 0 var(--pitch)}
   </table>
   <h3 style="margin-top:32px">Maydon band qilish shartlari</h3>
   <ul>
-    <li>Band qilish ism va SMS orqali tasdiqlangan telefon raqam bilan amalga oshiriladi.</li>
+    <li>Band qilish ism, telefon raqam va Gmail orqali tasdiqlangan pochta bilan amalga oshiriladi.</li>
     <li>Oldindan to'lov yo'q: maydon puli o'yindan keyin, joyida naqd to'lanadi.</li>
     <li>O'yindan 3 soat oldingacha bepul bekor qilish mumkin, keyin bekor qilib bo'lmaydi.</li>
     <li>To'lanmagan jarimasi bor odam yoki jamoa maydon band qila olmaydi va o'yinga chiqmaydi.</li>
@@ -586,7 +586,7 @@ async function teamDecide(t,ok){
 const slotBusy=(f,d,h)=>S.bookings.some(b=>b.status=='active'&&b.field==f&&b.date==d&&b.hour==h)||S.matches.some(m=>m.field==f&&m.date==d&&+m.time.slice(0,2)==h&&(m.season||1)>=S.season-1);
 function groupB(list){const l=list.slice().sort((a,b)=>(a.date+a.field+pad(a.hour)).localeCompare(b.date+b.field+pad(b.hour)));const out=[];
   for(const b of l){const g=out[out.length-1];if(g&&g.phone==b.phone&&g.name==b.name&&g.field==b.field&&g.date==b.date&&g.to==b.hour){g.ids.push(b.id);g.to=b.hour+1;g.price+=b.price||0;g.paid=g.paid&&!!b.prepaid}
-    else out.push({ids:[b.id],phone:b.phone,name:b.name,field:b.field,date:b.date,from:b.hour,to:b.hour+1,price:b.price||0,paid:!!b.prepaid,agreedAt:b.agreedAt})}
+    else out.push({ids:[b.id],phone:b.phone,name:b.name,field:b.field,date:b.date,from:b.hour,to:b.hour+1,price:b.price||0,paid:!!b.prepaid,agreedAt:b.agreedAt,email:b.email||""})}
   return out}
 const hhm=h=>pad(h%24)+':00';
 const pwGet=()=>{try{return localStorage.getItem('fms-adminpw')}catch(x){return null}};
@@ -594,7 +594,7 @@ async function hashPw(p){try{const b=await crypto.subtle.digest('SHA-256',new Te
 let logoN=0,logoT=0;
 
 let lt='jadval',at='jamoalar',bField=1,bDate=today(),draft=null,pend=null,res=null,myPhone='',tPhone='';
-const sel=new Set(),bf={name:'',phone:'+998'};
+const sel=new Set(),bf={name:'',phone:'+998',email:''};
 let tt;
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className=err?'err':'',3800);return false}
 const err=m=>toast(m,true);
@@ -706,11 +706,12 @@ function teamCard(t){
   <table class="stack"><thead><tr><th>№</th><th>O'yinchi</th><th>Pozitsiya</th></tr></thead><tbody>${t.players.map(p=>{const su=suspensions().some(x=>x.team==t.id&&x.player==p.name&&(!x.match||!x.match.played));return `<tr><td><b>${e(p.num)}</b></td><td>${e(p.name)}${su?' <span class="badge b-r">Keyingi o\'yindan chetlatilgan</span>':''}</td><td>${e(p.pos)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 function teamForm(){
-  if(!draft)draft={name:'',cap:'',phone:'+998',players:Array.from({length:5},()=>({name:'',num:'',pos:'Hujumchi'}))};
+  if(!draft)draft={name:'',cap:'',phone:'+998',email:'',players:Array.from({length:5},()=>({name:'',num:'',pos:'Hujumchi'}))};
   const n=draft.players.length;
   return `<form class="card" id="f-team"><h3>Jamoa qo'shish</h3>
   <label>Jamoa nomi<input id="tname" value="${e(draft.name)}" required maxlength="40"></label>
   <div class="two" style="gap:12px"><label>Kapitan ismi va familiyasi<input data-tf="cap" value="${e(draft.cap)}" required autocomplete="name"></label><label>Kapitan telefon raqami<input data-tf="phone" value="${e(draft.phone)}" required inputmode="tel" autocomplete="tel"></label></div>
+  <label>Kapitan Gmail manzili<input data-tf="email" type="email" value="${e(draft.email||'')}" required inputmode="email" autocomplete="email" placeholder="ism@gmail.com"></label>
   <div class="row" style="margin-bottom:12px">${crest({name:draft.name||'Jamoa'},44)}<span class="mut" style="font-size:14px">Jamoa gerbi nomga qarab avtomatik chiziladi va uni o'zgartirib bo'lmaydi.</span></div>
   <p class="mut">O'yinchilar: <b>${n}</b> / 7 (kamida 5)</p>
   ${draft.players.map((p,i)=>`<div class="prow"><span class="pn">${i+1}</span><input placeholder="Ism familiya" aria-label="${i+1}-o'yinchi ismi" data-pi="${i}" data-pf="name" value="${e(p.name)}"><input placeholder="№" aria-label="Raqami" inputmode="numeric" maxlength="2" data-pi="${i}" data-pf="num" value="${e(p.num)}"><select aria-label="Pozitsiya" data-pi="${i}" data-pf="pos">${POS.map(o=>`<option${o==p.pos?' selected':''}>${o}</option>`).join('')}</select><button type="button" class="x" data-act="delp" data-i="${i}" ${n<=5?'disabled':''} aria-label="O'chirish">×</button></div>`).join('')}
@@ -742,6 +743,8 @@ function renderBand(){
    <p class="paynote">Oldindan to'lov kerak emas. Maydon puli <b>o'yindan keyin, joyida naqd</b> to'lanadi.</p>
    <label>Ism va familiya<input name="name" data-bf="name" value="${e(bf.name)}" required autocomplete="name"></label>
    <label>Telefon raqam<input name="phone" data-bf="phone" value="${e(bf.phone)}" required inputmode="tel" autocomplete="tel" placeholder="+998901234567"></label>
+   <label>Gmail manzili<input name="email" data-bf="email" type="email" value="${e(bf.email)}" required inputmode="email" autocomplete="email" placeholder="ism@gmail.com"></label>
+   <p class="mut" style="font-size:13px;margin-top:-4px">Gmail'ingizga tasdiqlash xati keladi.</p>
    ${rulesBox()}
    <button class="btn acc" style="width:100%">Band qilish</button></form>`;
   const my=myPhone?groupB(S.bookings.filter(b=>b.phone==myPhone&&b.status=='active'&&start(b)>now)):[];
@@ -758,7 +761,7 @@ function openSms(){
 }
 
 /* ---------- ADMIN ---------- */
-const AT=[['jamoalar','Jamoalar'],['oyinlar',"O'yinlar"],['jarimalar','Jarimalar'],['bandlar','Bandlar']];
+const AT=[['jamoalar','Jamoalar'],['oyinlar',"O'yinlar"],['jarimalar','Jarimalar'],['bandlar','Bandlar'],['arxiv','Arxiv']];
 function renderAdmin(){
   const el=$('#admin-body');
   if(MODE=='srv'&&!OWNER){el.innerHTML=`<form class="card narrow" id="f-srvlogin"><h3>Admin paneliga kirish</h3><p class="mut">Admin paneli faqat sayt egasiga ochiq. Serverda o'rnatilgan admin parolini kiriting.</p><label>Parol<input type="password" name="pass" required autocomplete="current-password"></label><button class="btn">Kirish</button></form>`;return}
@@ -769,7 +772,7 @@ function renderAdmin(){
   let h=`<div class="row" style="justify-content:space-between;margin-bottom:16px"><div class="tabs scroll" style="margin:0">${AT.map(([k,v])=>`<button type="button" data-at="${k}" class="${at==k?'on':''}">${v}${k=='jamoalar'&&S.teams.some(t=>t.status=='pending')?' •':''}</button>`).join('')}</div><div class="row"><button type="button" class="btn sm g2" data-act="reset">Namuna ma'lumotlarni tiklash</button>${MODE=='local'?'<button type="button" class="btn sm g2" data-act="alogout">Chiqish</button>':MODE=='fb'?'<button type="button" class="btn sm g2" data-act="fbout">Chiqish</button>':MODE=='srv'?'<button type="button" class="btn sm g2" data-act="srvout">Chiqish</button>':''}</div></div>`;
   if(at=='jamoalar'){
     h+=`<div class="card" style="margin-bottom:20px"><h3>Logotiplar</h3><div class="row"><span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.08)">${phGet('site')?`<img src="${phGet('site')}" alt="" style="width:44px;height:44px;object-fit:contain">`:LOGO_SVG}</span><label class="btn sm" style="margin:0" data-act="logoup" data-key="site">Sayt logotipini yuklash</label>${phGet('site')?'<button type="button" class="btn sm g2" data-act="logodel" data-key="site">O\'chirish</button>':''}</div><p class="mut" style="margin-bottom:0;font-size:14px">Jamoa gerbini almashtirish uchun pastdagi ro'yxatda «Gerb» tugmasini bosing. Klub logotiplari esa bosh sahifadagi «Klub» oynasida yuklanadi. Shaffof fonli PNG rasm eng yaxshi chiqadi.</p></div>
-    <div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span></td><td><details class="pls"><summary>${t.players.length} ta o'yinchi</summary><table class="ptab"><thead><tr><th>№</th><th>O'yinchi</th><th>Pozitsiya</th><th>Gol</th><th>Kart.</th><th>Jarima</th></tr></thead><tbody>${t.players.map(p=>{const st=plStat(t.id,p.name);return `<tr><td>${e(p.num)}</td><td><b>${e(p.name)}</b>${p.name==t.captain?' <span class="badge b-w" style="font-size:11px">kapitan</span>':''}${st.susp?' <span class="badge b-r" style="font-size:11px">chetlatilgan</span>':''}</td><td>${e(p.pos)}</td><td>${st.g}</td><td>${st.y?`<span class="badge b-w">${st.y}</span> `:''}${st.r?`<span class="badge b-r">${st.r}</span>`:''}${!st.y&&!st.r?'—':''}</td><td>${st.f?som(st.f):'—'}</td></tr>`}).join('')}</tbody></table></details></td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='approved'?`<div class="row"><label class="btn sm g2" style="margin:0" data-act="logoup" data-key="team_${t.id}">Gerb</label>${phGet('team_'+t.id)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="team_${t.id}">Asl gerb</button>`:''}</div>`:''}${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="card"><h3>Jamoalar va arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Rozilik vaqti</th><th>Holat</th><th>Amal</th></tr></thead><tbody>${S.teams.slice().sort((a,b)=>(a.status=='pending'?0:1)-(b.status=='pending'?0:1)).map(t=>`<tr><td style="white-space:nowrap">${crest(t)}<b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut">${e(t.phone)}</span>${t.email?`<br><span class="mut" style="font-size:13px">${e(t.email)}</span>`:''}</td><td><details class="pls"><summary>${t.players.length} ta o'yinchi</summary><table class="ptab"><thead><tr><th>№</th><th>O'yinchi</th><th>Pozitsiya</th><th>Gol</th><th>Kart.</th><th>Jarima</th></tr></thead><tbody>${t.players.map(p=>{const st=plStat(t.id,p.name);return `<tr><td>${e(p.num)}</td><td><b>${e(p.name)}</b>${p.name==t.captain?' <span class="badge b-w" style="font-size:11px">kapitan</span>':''}${st.susp?' <span class="badge b-r" style="font-size:11px">chetlatilgan</span>':''}</td><td>${e(p.pos)}</td><td>${st.g}</td><td>${st.y?`<span class="badge b-w">${st.y}</span> `:''}${st.r?`<span class="badge b-r">${st.r}</span>`:''}${!st.y&&!st.r?'—':''}</td><td>${st.f?som(st.f):'—'}</td></tr>`}).join('')}</tbody></table></details></td><td>${fmtT(t.agreedAt)}</td><td>${t.status=='approved'?'<span class="badge b-ok">Tasdiqlangan</span>':t.status=='pending'?'<span class="badge b-w">Kutilmoqda</span>':'<span class="badge b-r">Rad etilgan</span>'}</td><td>${t.status=='approved'?`<div class="row"><label class="btn sm g2" style="margin:0" data-act="logoup" data-key="team_${t.id}">Gerb</label>${phGet('team_'+t.id)?`<button type="button" class="btn sm g2" data-act="logodel" data-key="team_${t.id}">Asl gerb</button>`:''}</div>`:''}${t.status=='pending'?`<div class="row"><button type="button" class="btn sm" data-act="approve" data-id="${t.id}">Tasdiqlash</button><button type="button" class="btn sm red" data-act="reject" data-id="${t.id}">Rad etish</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
   else if(at=='oyinlar'){
     const ap=S.teams.filter(t=>t.status=='approved');const o=ap.map(t=>`<option value="${t.id}">${e(t.name)}</option>`).join('');
@@ -786,9 +789,26 @@ function renderAdmin(){
     <label>Summa (so'm)<input name="amount" id="famount" type="number" min="0" step="1000" value="${FR[0][1]}" required></label></div><button class="btn red">Jarima yozish</button></form>
     <div class="card"><h3>Barcha jarimalar</h3><table class="stack"><thead><tr><th>Sana</th><th>Kimga</th><th>Sabab</th><th>Summa</th><th>Holat</th></tr></thead><tbody>${S.fines.slice().reverse().map(f=>`<tr><td>${fmtD(f.date)}</td><td><b>${e(f.who)}</b></td><td>${e(f.reason)}</td><td>${som(f.amount)}</td><td><button type="button" class="btn sm ${f.paid?'g2':''}" data-act="pay" data-id="${f.id}">${f.paid?'To\'langan ✓':'To\'landi deb belgilash'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Jarima yo\'q.</td></tr>'}</tbody></table></div></div>`;
   }
+  else if(at=='arxiv'){
+    const now=new Date();const srt=(a,b)=>(b.date+pad(b.from)).localeCompare(a.date+pad(a.from));
+    const past=groupB(S.bookings.filter(b=>b.status=='active'&&start(b)<=new Date(now-36e5))).sort(srt);
+    const canc=groupB(S.bookings.filter(b=>b.status=='cancelled')).sort(srt);
+    const got=past.filter(g=>g.paid).reduce((x,g)=>x+g.price,0),due=past.filter(g=>!g.paid).reduce((x,g)=>x+g.price,0);
+    const rej=S.teams.filter(t=>t.status=='rejected');const pf=S.fines.filter(f=>f.paid).slice().reverse();
+    const pm=S.matches.filter(m=>m.played).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+    const who=g=>`<b>${e(g.name)}</b><br><span class="mut" style="font-size:13px">${e(g.phone)||''}${g.email?' · '+e(g.email):''}</span>`;
+    h+=`<div class="al"><div class="card"><h3>Arxiv</h3><p class="mut" style="margin-top:0">O'tib ketgan va bekor qilingan bandlar, rad etilgan arizalar, to'langan jarimalar, o'ynalgan o'yinlar va mavsumlar tarixi.</p>
+    <div class="row" style="gap:10px"><span class="badge b-ok">Yig'ilgan: ${som(got)}</span><span class="badge b-w">To'lanmagan: ${som(due)}</span><span class="badge">O'tgan bandlar: ${past.length}</span><span class="badge b-r">Bekor qilingan: ${canc.length}</span></div></div>
+    <div class="card"><h3>O'tib ketgan bandlar</h3><table class="stack"><thead><tr><th>Sana</th><th>Vaqt</th><th>Maydon</th><th>Kim</th><th>Summa</th><th>Naqd to'lov</th></tr></thead><tbody>${past.map(g=>`<tr><td>${fmtD(g.date)}</td><td><b>${hhm(g.from)}–${hhm(g.to)}</b></td><td>${e(fn(g.field))}</td><td>${who(g)}</td><td>${som(g.price)}</td><td><button type="button" class="btn sm ${g.paid?'g2':''}" data-act="bpay" data-id="${g.ids.join(',')}" data-v="${g.paid?0:1}">${g.paid?'To\'landi ✓':'To\'lanmadi'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Hali yo\'q.</td></tr>'}</tbody></table></div>
+    <div class="card"><h3>Bekor qilingan bandlar</h3><table class="stack"><thead><tr><th>Sana</th><th>Vaqt</th><th>Maydon</th><th>Kim</th><th>Summa</th></tr></thead><tbody>${canc.map(g=>`<tr><td>${fmtD(g.date)}</td><td>${hhm(g.from)}–${hhm(g.to)}</td><td>${e(fn(g.field))}</td><td>${who(g)}</td><td>${som(g.price)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Hali yo\'q.</td></tr>'}</tbody></table></div>
+    <div class="card"><h3>Rad etilgan arizalar</h3><table class="stack"><thead><tr><th>Jamoa</th><th>Kapitan</th><th>O'yinchilar</th><th>Yuborilgan</th></tr></thead><tbody>${rej.map(t=>`<tr><td><b>${e(t.name)}</b></td><td>${e(t.captain)}<br><span class="mut" style="font-size:13px">${e(t.phone)}${t.email?' · '+e(t.email):''}</span></td><td>${t.players.length} ta</td><td>${fmtT(t.agreedAt)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Hali yo\'q.</td></tr>'}</tbody></table></div>
+    <div class="card"><h3>To'langan jarimalar</h3><table class="stack"><thead><tr><th>Sana</th><th>Kimga</th><th>Sabab</th><th>Summa</th></tr></thead><tbody>${pf.map(f=>`<tr><td>${fmtD(f.date)}</td><td><b>${e(f.who)}</b></td><td>${e(f.reason)}</td><td>${som(f.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Hali yo\'q.</td></tr>'}</tbody></table></div>
+    <div class="card"><details><summary><b>O'ynalgan o'yinlar (${pm.length})</b></summary><table class="stack" style="margin-top:12px"><thead><tr><th>Sana</th><th>O'yin</th><th>Hisob</th><th>Maydon</th></tr></thead><tbody>${pm.map(m=>`<tr><td>${fmtD(m.date)} ${e(m.time||'')}</td><td>${e(tn(m.a))} — ${e(tn(m.b))}${m.final?' <span class="badge b-w">Final</span>':''}</td><td><b>${m.ga}:${m.gb}</b></td><td>${e(fn(m.field))}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Hali yo\'q.</td></tr>'}</tbody></table></details></div>
+    <div class="card"><h3>Mavsumlar tarixi</h3><table class="stack"><thead><tr><th>Mavsum</th><th>Chempion</th><th>Final</th><th>Tugagan</th></tr></thead><tbody>${S.history.slice().reverse().map(x=>`<tr><td>${x.season}-mavsum</td><td><b>${e(x.champ)}</b></td><td>${e(x.fin||'—')}</td><td>${fmtD(x.date)}</td></tr>`).join('')||`<tr><td colspan="4" class="mut">Hozir ${S.season}-mavsum davom etyapti.</td></tr>`}</tbody></table></div></div>`;
+  }
   else{
     const now=new Date();const gs=groupB(S.bookings.filter(b=>b.status=='active'&&start(b)>new Date(now-36e5)));gs.sort((a,b)=>(a.date+pad(a.from)+a.field).localeCompare(b.date+pad(b.from)+b.field));
-    h+=`<div class="card"><h3>Faol bandlar</h3><p class="mut" style="margin-top:0">Ketma-ket soatlar bitta band sifatida ko'rsatiladi: nechidan nechigacha.</p><table class="stack"><thead><tr><th>Sana</th><th>Vaqt</th><th>Davomiyligi</th><th>Maydon</th><th>Kim</th><th>Telefon</th><th>Summa</th><th>Naqd to'lov</th><th>Amal</th></tr></thead><tbody>${gs.map(g=>`<tr><td>${fmtD(g.date)}</td><td><b>${hhm(g.from)}–${hhm(g.to)}</b></td><td>${g.to-g.from} soat</td><td>${e(fn(g.field))}</td><td><b>${e(g.name)}</b><br><span class="mut" style="font-size:13px">Rozilik: ${fmtT(g.agreedAt)}</span></td><td>${e(g.phone)||'—'}</td><td>${som(g.price)}</td><td><button type="button" class="btn sm ${g.paid?'g2':''}" data-act="bpay" data-id="${g.ids.join(',')}" data-v="${g.paid?0:1}">${g.paid?'To\'landi ✓':'To\'lanmadi'}</button></td><td><button type="button" class="btn sm red" data-act="bcancel" data-id="${g.ids.join(',')}">Bekor</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">Band yo\'q.</td></tr>'}</tbody></table></div>`;
+    h+=`<div class="card"><h3>Faol bandlar</h3><p class="mut" style="margin-top:0">Ketma-ket soatlar bitta band sifatida ko'rsatiladi: nechidan nechigacha.</p><table class="stack"><thead><tr><th>Sana</th><th>Vaqt</th><th>Davomiyligi</th><th>Maydon</th><th>Kim</th><th>Telefon</th><th>Summa</th><th>Naqd to'lov</th><th>Amal</th></tr></thead><tbody>${gs.map(g=>`<tr><td>${fmtD(g.date)}</td><td><b>${hhm(g.from)}–${hhm(g.to)}</b></td><td>${g.to-g.from} soat</td><td>${e(fn(g.field))}</td><td><b>${e(g.name)}</b><br><span class="mut" style="font-size:13px">Rozilik: ${fmtT(g.agreedAt)}</span></td><td>${e(g.phone)||'—'}${g.email?`<br><span class="mut" style="font-size:13px">${e(g.email)}</span>`:''}</td><td>${som(g.price)}</td><td><button type="button" class="btn sm ${g.paid?'g2':''}" data-act="bpay" data-id="${g.ids.join(',')}" data-v="${g.paid?0:1}">${g.paid?'To\'landi ✓':'To\'lanmadi'}</button></td><td><button type="button" class="btn sm red" data-act="bcancel" data-id="${g.ids.join(',')}">Bekor</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">Band yo\'q.</td></tr>'}</tbody></table></div>`;
   }
   el.innerHTML=h;
 }
@@ -830,20 +850,26 @@ const H={
     const busy=ps.find(p=>S.teams.some(t=>t.status!='rejected'&&t.players.some(q=>q.name.toLowerCase()==p.name.toLowerCase())));
     if(busy)return err(`${busy.name} boshqa jamoada o'ynaydi. Bitta o'yinchi faqat bitta jamoada bo'la oladi`);
     if(today()>S.deadline)return err('Ro\'yxatdan o\'tish muddati tugagan');
-    pend={kind:'team',phone,team:{name:nm,captain:cap,phone,players:ps.map(p=>({...p,num:+p.num}))},code:String(1000+Math.floor(Math.random()*9000))};openSms()},
+    const email=normE(draft.email);if(!okE(email))return err('Gmail manzilini to\'g\'ri kiriting (masalan ism@gmail.com)');
+    pend={kind:'team',phone,email,team:{name:nm,captain:cap,phone,email,players:ps.map(p=>({...p,num:+p.num}))}};startMail()},
   'f-tl'(f,d){const p=normP(d.phone);if(!okPhone(p))return err('Telefon raqamni to\'g\'ri kiriting');tPhone=p;renderLiga()},
   'f-book'(f,d){const phone=normP(d.phone),name=d.name.trim();
     if(!name)return err('Ismingizni kiriting');if(!okPhone(phone))return err('Telefon raqamni +998901234567 ko\'rinishida kiriting');
     const dv=debt(phone);if(dv.length)return err(`Sizda to'lanmagan jarima bor (${som(dv.reduce((s,x)=>s+x.amount,0))}). To'langach band qilish mumkin`);
     const hs=[...sel].sort((a,b)=>a-b);
     if(hs.some(h=>slotBusy(bField,bDate,h))){sel.clear();renderBand();return err('Tanlangan vaqtlardan biri hozirgina band qilindi')}
-    pend={kind:'book',name,phone,hours:hs,field:bField,date:bDate,code:String(1000+Math.floor(Math.random()*9000))};openSms()},
-  'f-sms'(f,d){if(String(d.code).trim()!==pend.code)return err('Kod noto\'g\'ri');
-    const P0=pend;pend=null;$('#modal').hidden=true;
+    const email=normE(d.email);if(!okE(email))return err('Gmail manzilini to\'g\'ri kiriting (masalan ism@gmail.com)');
+    pend={kind:'book',name,phone,email,hours:hs,field:bField,date:bDate};startMail()},
+  'f-sms'(f,d){if(String(d.code).trim()!==pend.code)return err('Kod noto\'g\'ri');finishPend()},
+};
+function finishPend(){
+    stopPoll();const P0=pend;pend=null;$('#modal').hidden=true;if(!P0)return;
+    if(P0.kind=='cancel'){bookUpd(P0.ids,{status:'cancelled'}).then(()=>toast('Band bekor qilindi'));return}
     if(P0.kind=='team'){const t={id:uid(),...P0.team,status:'pending',agreedAt:new Date().toISOString()};appAdd(t).then(ok=>{if(!ok)return;tPhone=P0.phone;draft=null;toast('Ariza yuborildi. Admin tasdiqlagach jamoangiz Super Ligaga qo\'shiladi');renderAll()});return}
     const iso=new Date().toISOString();
-    const list=P0.hours.map(h=>({id:uid(),field:P0.field,date:P0.date,hour:h,name:P0.name,phone:P0.phone,price:price(h),prepaid:false,agreedAt:iso,status:'active'}));
-    bookAdd(list).then(ok=>{if(!ok)return;myPhone=P0.phone;sel.clear();const hs=P0.hours;toast(`Band qilindi: ${fmtD(P0.date)}, ${hhm(hs[0])}–${hhm(hs[hs.length-1]+1)}`);renderAll()})},
+    const list=P0.hours.map(h=>({id:uid(),field:P0.field,date:P0.date,hour:h,name:P0.name,phone:P0.phone,email:P0.email,price:price(h),prepaid:false,agreedAt:iso,status:'active'}));
+    bookAdd(list).then(ok=>{if(!ok)return;myPhone=P0.phone;sel.clear();const hs=P0.hours;toast(`Band qilindi: ${fmtD(P0.date)}, ${hhm(hs[0])}–${hhm(hs[hs.length-1]+1)}`);renderAll()})}
+const H2={
   async 'f-srvlogin'(f,d){try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:d.pass})});
     if(!r.ok)return err(r.status==429?'Juda ko\'p urinish, birozdan keyin qayta urinib ko\'ring':'Parol noto\'g\'ri');
     const j=await r.json();try{localStorage.setItem('fms-token',j.token)}catch(x){}OWNER=true;S.admin=true;navAdmin();if(LGok&&processAuto())saveLeague();renderAll();toast('Xush kelibsiz, admin!')}catch(x){err('Serverga ulanib bo\'lmadi')}},
@@ -870,6 +896,57 @@ const H={
     const amt=Math.max(0,+d.amount||0);
     S.fines.push({id:uid(),...tgt,reason:d.reason,amount:amt,paid:false,date:today()});save();toast('Jarima yozildi');renderAll()}
 };
+Object.assign(H,H2);
+/* ---------- GMAIL TASDIQLASH ---------- */
+const normE=v=>String(v||'').trim().toLowerCase();
+const okE=v=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v);
+const mpw=em=>'SL!'+em.split('').reverse().join('')+'#2026x';
+let mPoll=null,mSentAt=0;
+function stopPoll(){if(mPoll){clearInterval(mPoll);mPoll=null}}
+const curE=()=>{const u=MODE=='fb'&&firebase.auth().currentUser;return u&&u.emailVerified?normE(u.email):''};
+async function startMail(){
+  if(!pend)return;const em=pend.email;
+  if(MODE!='fb'){pend.code=String(100000+Math.floor(Math.random()*900000));openMailDemo();return}
+  if(OWNER||curE()==em)return finishPend();
+  const A=firebase.auth();
+  try{
+    if(A.currentUser&&normE(A.currentUser.email)!=em)await A.signOut();
+    let u=A.currentUser;
+    if(!u){try{u=(await A.createUserWithEmailAndPassword(em,mpw(em))).user}
+      catch(x){if(x.code!='auth/email-already-in-use')throw x;
+        try{u=(await A.signInWithEmailAndPassword(em,mpw(em))).user}catch(y){openMail(true);return}}}
+    await u.reload();if(A.currentUser.emailVerified){await A.currentUser.getIdToken(true);return finishPend()}
+    await A.currentUser.sendEmailVerification({url:location.origin+location.pathname});mSentAt=Date.now();
+    openMail(false);
+  }catch(x){mailErr(x)}
+}
+function mailErr(x){const c=x&&x.code||'';
+  err(c=='auth/too-many-requests'?'Juda ko\'p urinish. Birozdan keyin qayta urinib ko\'ring':c=='auth/invalid-email'?'Gmail manzili noto\'g\'ri':c=='auth/network-request-failed'?'Internetni tekshiring':'Tasdiqlab bo\'lmadi: '+(c||'xato'))}
+function openMail(googleOnly){
+  const m=$('#modal');m.hidden=false;const em=pend.email;
+  m.innerHTML=`<div class="card" role="dialog" aria-label="Gmail tasdiqlash"><h3>Gmail'ni tasdiqlash</h3>
+  ${googleOnly?`<p><b>${e(em)}</b> manzili Google akkaunti orqali ro'yxatdan o'tgan. Uni Google bilan bir bosishda tasdiqlang.</p>`
+  :`<p><b>${e(em)}</b> manziliga tasdiqlash xati yuborildi.</p><ol class="mut" style="padding-left:20px;line-height:1.6"><li>Gmail'ni oching (xat ko'rinmasa «Spam» papkasini ham qarang).</li><li>Xatdagi havolani bosing.</li><li>Shu sahifaga qayting: tasdiqlangach band o'zi saqlanadi.</li></ol><p class="mut" id="mstat" style="font-size:14px">Tasdiqlash kutilmoqda…</p>`}
+  <div class="row">${googleOnly?'':'<button type="button" class="btn acc" data-act="mcheck">Tasdiqladim</button><button type="button" class="btn g2" data-act="mresend">Qayta yuborish</button>'}<button type="button" class="btn ${googleOnly?'acc':'g2'}" data-act="mgoogle">Google bilan tasdiqlash</button><button type="button" class="btn g2" data-act="close">Bekor qilish</button></div></div>`;
+  stopPoll();if(!googleOnly)mPoll=setInterval(()=>checkMail(false),3000);
+}
+async function checkMail(manual){const u=firebase.auth().currentUser;if(!u||!pend)return stopPoll();
+  try{await u.reload();const v=firebase.auth().currentUser;if(v&&v.emailVerified&&normE(v.email)==pend.email){stopPoll();await v.getIdToken(true);finishPend();return}
+    if(manual){const st=$('#mstat');if(st)st.textContent='Hali tasdiqlanmagan. Xatdagi havolani bosing va biroz kuting.'}}catch(x){if(manual)mailErr(x)}}
+async function resendMail(){const u=firebase.auth().currentUser;if(!u)return;if(Date.now()-mSentAt<30000)return err('Xat yuborildi. 30 soniyadan keyin qayta yuborish mumkin');
+  try{await u.sendEmailVerification({url:location.origin+location.pathname});mSentAt=Date.now();toast('Xat qayta yuborildi')}catch(x){mailErr(x)}}
+async function googleVerify(){if(!pend)return;const em=pend.email;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({login_hint:em,prompt:'select_account'});
+  try{const r=await firebase.auth().signInWithPopup(pr);const got=normE(r.user.email);
+    if(got!=em){await firebase.auth().signOut();return err(`Siz ${got} bilan kirdingiz. ${em} akkauntini tanlang`)}
+    await r.user.getIdToken(true);finishPend()}catch(x){const c=x.code||'';if(c!='auth/popup-closed-by-user'&&c!='auth/cancelled-popup-request')mailErr(x)}}
+function openMailDemo(){
+  const m=$('#modal');m.hidden=false;
+  m.innerHTML=`<form class="card" id="f-sms"><h3>Gmail'ni tasdiqlash</h3><p>${e(pend.email)} manziliga 6 xonali kod yuborildi.</p>
+  <p class="dbox">Namuna rejimi: haqiqiy xat yuborilmaydi. Kod: <b>${pend.code}</b></p>
+  <input name="code" inputmode="numeric" maxlength="6" required aria-label="Gmail kod" autocomplete="one-time-code">
+  <div class="row"><button class="btn acc">Tasdiqlash</button><button type="button" class="btn g2" data-act="close">Bekor qilish</button></div></form>`;
+  m.querySelector('input').focus();
+}
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,h=H[f.id];if(h)h(f,Object.fromEntries(new FormData(f)))});
 
 function onInput(ev){const t=ev.target;
@@ -908,8 +985,12 @@ document.addEventListener('click',ev=>{
   else if(a=='addp'&&draft.players.length<7){draft.players.push({name:'',num:'',pos:'Hujumchi'});renderLiga()}
   else if(a=='delp'&&draft.players.length>5){draft.players.splice(+b.dataset.i,1);renderLiga()}
   else if(a=='slot'){const h=+b.dataset.h;sel.has(h)?sel.delete(h):sel.add(h);renderBand()}
-  else if(a=='close'){$('#modal').hidden=true;pend=null}
-  else if(a=='cancel'){const ids=id.split(',');const x=S.bookings.find(y=>y.id==ids[0]);if(!x)return;if((start(x)-new Date())/36e5<3)return err('O\'yinga 3 soatdan kam qoldi, bekor qilib bo\'lmaydi');bookUpd(ids,{status:'cancelled'}).then(()=>toast('Band bekor qilindi'))}
+  else if(a=='close'){$('#modal').hidden=true;pend=null;stopPoll()}
+  else if(a=='cancel'){const ids=id.split(',');const x=S.bookings.find(y=>y.id==ids[0]);if(!x)return;if((start(x)-new Date())/36e5<3)return err('O\'yinga 3 soatdan kam qoldi, bekor qilib bo\'lmaydi');
+    if(MODE=='fb'&&!OWNER&&x.email){pend={kind:'cancel',ids,email:x.email};startMail();return}bookUpd(ids,{status:'cancelled'}).then(()=>toast('Band bekor qilindi'))}
+  else if(a=='mresend'){resendMail()}
+  else if(a=='mgoogle'){googleVerify()}
+  else if(a=='mcheck'){checkMail(true)}
   else if(a=='approve'||a=='reject'){const t=team(id);if(!t)return;teamDecide(t,a=='approve');toast(a=='approve'?`${t.name} Super Ligaga qo'shildi, keyingi mavsumdan o'ynaydi`:`${t.name} arizasi rad etildi`)}
   else if(a=='res'){res={id,ga:0,gb:0,sa:[],sb:[],cards:[]};renderAdmin()}
   else if(a=='resx'){res=null;renderAdmin()}
@@ -1214,7 +1295,7 @@ async function initServer(){
   try{const r=await fetch('/api/ping',{cache:'no-store'});if(!r.ok)return false;const j=await r.json();if(j.app!=='superliga')return false}catch(x){return false}
   DB=srvDB();MODE='srv';S.bookings=[];BK=[];setBanner('Serverga ulanmoqda…');
   try{const t=srvTok();if(t){const m=await (await fetch('/api/me',{headers:{Authorization:'Bearer '+t}})).json();OWNER=!!m.owner;if(!OWNER)localStorage.removeItem('fms-token')}}catch(x){}
-  navAdmin();subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");renderAll();route();return true}
+  navAdmin();subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");renderAll();route();return true}
 const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 let SEEDED=false;
 async function fbSeed(){if(SEEDED)return;SEEDED=true;try{const sn=await DB.doc('league/state').get({source:'server'});if(sn.exists)return;
@@ -1228,7 +1309,7 @@ async function initFirebase(){
     firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
     firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(u.emailVerified&&OWNER_EMAILS.includes((u.email||'').toLowerCase())));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
-    subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");
+    subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");
     renderAll();route();
   }catch(x){setBanner("Serverga ulanib bo'lmadi, ma'lumotlar faqat shu brauzerda saqlanadi.")}
 }
@@ -1237,7 +1318,7 @@ async function initFirebase(){
     const db=await window.claude.use('db');
     if(db){const u=await window.claude.use('user');OWNER=(await u?.isOwner())??false;
       DB=db;MODE='db';S.bookings=[];BK=[];setBanner("Umumiy ma'lumotlar yuklanmoqda…");navAdmin();
-      subscribe(db,"Umumiy rejim: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");renderAll();route();return}
+      subscribe(db,"Umumiy rejim: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");renderAll();route();return}
   }
   if(location.protocol.startsWith('http')&&await initServer())return;
   if(FIREBASE_CONFIG.projectId)initFirebase();
