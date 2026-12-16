@@ -465,7 +465,7 @@ footer .row{justify-content:space-between}footer a{color:#fff;opacity:.85;text-d
    README.md dagi yo'riqnoma bo'yicha to'ldiring. Bo'sh qolsa, sayt ma'lumotlarni faqat brauzerda saqlaydi. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyBfYHNY4Ucs2-F5lRcBGxu2hgSh5Kyx3iU",authDomain:"superliga-ab25d.firebaseapp.com",projectId:"superliga-ab25d",storageBucket:"superliga-ab25d.firebasestorage.app",messagingSenderId:"632838138667",appId:"1:632838138667:web:6c3173f029c44f043f736e"};
 const OWNER_UID=""; /* ixtiyoriy */
-const OWNER_EMAIL="ahadovoff@gmail.com"; /* sayt egasining Google akkaunti */
+const OWNER_EMAILS=["diyorbekshukurov33@gmail.com","ahadovoff@gmail.com"]; /* sayt egasining Google akkaunti */
 {
 const K='fms-v1',FEE=300000;
 const $=s=>document.querySelector(s);
@@ -1227,7 +1227,7 @@ async function initFirebase(){
     await loadJs(B+'firebase-app-compat.js');await loadJs(B+'firebase-auth-compat.js');await loadJs(B+'firebase-firestore-compat.js');
     firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();MODE='fb';S.bookings=[];BK=[];
     setBanner("Serverga ulanmoqda…");
-    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(!!OWNER_EMAIL&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER_EMAIL));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
+    firebase.auth().onAuthStateChanged(u=>{FBUSER=u;OWNER=!!u&&((!!OWNER_UID&&u.uid===OWNER_UID)||(u.emailVerified&&OWNER_EMAILS.includes((u.email||'').toLowerCase())));navAdmin();if(OWNER)fbSeed();if(OWNER&&LGok&&processAuto())saveLeague();renderAll()});
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. SMS kod namuna uchun.");
     renderAll();route();
   }catch(x){setBanner("Serverga ulanib bo'lmadi, ma'lumotlar faqat shu brauzerda saqlanadi.")}
