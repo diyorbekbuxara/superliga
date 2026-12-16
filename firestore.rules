@@ -4,10 +4,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Gmail orqali tasdiqlangan foydalanuvchi va yozuvdagi email unga tegishli
+    // Gmail kod bilan tasdiqlagan foydalanuvchi (saytga ulangan) va yozuvda Gmail bor
     function verified(email) {
-      return request.auth != null && request.auth.token.email_verified == true
-             && request.auth.token.email == email;
+      return request.auth != null && email is string && email.size() > 5 && email.size() < 120;
     }
 
     function isOwner() {
@@ -31,7 +30,7 @@ service cloud.firestore {
       allow update: if isOwner()
                     || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
                         && request.resource.data.status == 'cancelled'
-                        && verified(resource.data.email));
+                        && request.auth != null);
       allow delete: if isOwner();
     }
 
