@@ -84,10 +84,10 @@ Bu kalitlar maxfiy emas, ular ochiq kodda turishi normal. Himoyani Firestore qoi
 2. Yuqoridagi **«Super Liga»** logotipini ketma-ket **5 marta** bosing → **Google bilan kirish**.
 3. Panelda **Sizning UID: ...** chiqadi. Uni nusxalang.
 4. UID'ni ikki joyga yozing:
-   - `index.html` → `const OWNER_UID="...";`
+   - `js/config.js` → `const OWNER_UID="...";`
    - `firestore.rules` → `"OWNER_UID_NI_SHU_YERGA_YOZING"` o'rniga.
 5. Firebase → **Firestore Database → Rules** → `firestore.rules` ichidagi matnni to'liq qo'ying → **Publish**.
-6. `index.html` ni GitHub'ga qayta yuklang, saytga qayta kiring. Menyuda **Admin** chiqadi. **«Ligani boshlash»** tugmasini bosing.
+6. `js/config.js` ni GitHub'ga qayta yuklang, saytga qayta kiring. Menyuda **Admin** chiqadi. **«Ligani boshlash»** tugmasini bosing.
 
 ## 3. Kim nima qila oladi
 
@@ -102,5 +102,5 @@ Bu kalitlar maxfiy emas, ular ochiq kodda turishi normal. Himoyani Firestore qoi
 ## 4. Bilish kerak
 - SMS kod hozircha **namuna**: kod ekranda ko'rsatiladi. Haqiqiy SMS uchun SMS xizmati (masalan Eskiz.uz) va server funksiyasi kerak.
 - **Avtomatik natijalar** (namuna rejimi) faqat admin saytni ochganda hisoblanadi. Haqiqiy ligada admin panelidagi «Avtomatik rejim»ni o'chirib, natijalarni o'zingiz kiriting.
-- Maydon nomlari va joylashuvi **taxminiy**. `index.html` dagi `FIELDS` ro'yxatida haqiqiy nom va koordinatalarga almashtiring.
+- Maydon nomlari va joylashuvi **taxminiy**. `js/data.js` dagi `FIELDS` ro'yxatida haqiqiy nom va koordinatalarga almashtiring.
 - Firebase bepul tarifi kichik loyiha uchun yetarli: kuniga 50 000 o'qish va 20 000 yozish.
