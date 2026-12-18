@@ -972,6 +972,8 @@ Object.assign(H,H2);
    jadval, o'yinlar, bombardirlar, bo'sh vaqtlar, narxlar va qoidalar.
    ===================================================================== */
 const AI_VER='12.19.0',AI_MODEL='gemini-3.5-flash-lite';
+/* App Check (reCAPTCHA Enterprise) — AI'ni faqat shu sayt chaqira olishi uchun himoya kaliti (ochiq kalit) */
+const APPCHECK_SITE_KEY='6LeaxkouAAAAALf5CyNOdqkryxse7N5K1lgtFCvF';
 let aiChat=null,aiBusy=false,aiCount=0;
 
 /** Saytdagi hozirgi holatni AI uchun qisqa matnga aylantiradi. */
@@ -1010,7 +1012,9 @@ async function aiInit(){
   if(MODE!='fb')throw new Error('ai-off');
   const A=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-app.js`);
   const X=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-ai.js`);
-  const app=A.getApps().find(a=>a.name=='ai')||A.initializeApp(FIREBASE_CONFIG,'ai');
+  const C=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-app-check.js`);
+  let app=A.getApps().find(a=>a.name=='ai');
+  if(!app){app=A.initializeApp(FIREBASE_CONFIG,'ai');C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}
   const ai=X.getAI(app,{backend:new X.GoogleAIBackend()});
   const sys=`Sen "Super Liga" saytining yordamchisisan (Toshkentdagi mini-futbol ligasi va maydon band qilish).
 Faqat o'zbek tilida (lotin yozuvida), qisqa va aniq javob ber: odatda 1–5 jumla yoki qisqa ro'yxat.
