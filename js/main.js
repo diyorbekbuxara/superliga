@@ -13,5 +13,10 @@ setInterval(()=>{if((MODE=='local'||(OWNER&&LGok))&&processAuto()){save();render
   if(location.protocol.startsWith('http')&&await initServer())return;
   if(FIREBASE_CONFIG.projectId)initFirebase();
 }catch(x){}})();
-addEventListener('hashchange',route);
-route();
+/* #domla havolasi: ko'rib chiqish rejimini yoqib, Admin panelni ochadi */
+const domlaLink=()=>{if(location.hash!='#domla')return false;location.replace('#admin');
+  /* haqiqiy ma'lumotlar yuklanishini kutamiz (8 soniyagacha), keyin nusxasini olib admin panelni ochamiz */
+  const t0=Date.now();(function wait(){if(DEMO||RO)return;if((LGok&&MODE!='local')||Date.now()-t0>8000){setTimeout(()=>{enterDemo();renderAll()},700)}else setTimeout(wait,250)})();
+  route();return true};
+addEventListener('hashchange',()=>{if(!domlaLink())route()});
+if(!domlaLink())route();

@@ -60,7 +60,8 @@ document.addEventListener('click',ev=>{
   else if(a=='logodel'){if(!canUp())return;delImg(b.dataset.key)}
   else if(a=='mapall'){mapZoom=false;updateMap()}
   else if(a=='autotog'){S.autoSim=!S.autoSim;if(processAuto());save();renderAll()}
-  else if(a=='alogout'){S.admin=false;save();renderAdmin()}
+  else if(a=='alogout'){if(DEMO){location.hash='#bosh';location.reload();return}S.admin=false;save();renderAdmin()}
+  else if(a=='demo'){enterDemo();at='jamoalar';renderAdmin()}
   else if(a=='reset'){if(Date.now()-resetArm>4000){resetArm=Date.now();b.textContent='Tasdiqlash uchun yana bosing';return}{const nb=S.bookings,na=S.teams.filter(t=>t.app);S=seed();S.admin=true;if(MODE!='local'){S.bookings=nb;S.teams=[...S.teams,...na]}}draft=null;res=null;sel.clear();save();toast('Namuna ma\'lumotlar tiklandi');renderAll()}
 });
 document.querySelector('.logo').addEventListener('click',ev=>{const n=Date.now();if(n-logoT>2500)logoN=0;logoT=n;if(++logoN>=5){ev.preventDefault();logoN=0;location.hash='admin'}});

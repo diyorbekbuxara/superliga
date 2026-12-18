@@ -4,7 +4,9 @@ try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 if(!S||S.v!==4)S=seed();
 const SITE='https://diyorbekbuxara.github.io/superliga/';let RO=false;
 let MODE='local',DB=null,OWNER=false,LG=null,LGok=false,APPS=[],BK=[];
-const save=()=>{if(MODE=='local'){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}}else saveLeague()};
+/** Domla (ko'rib chiquvchi) rejimi: admin panel hamma uchun ochiq, lekin o'zgarishlar faqat shu oynada qoladi. */
+let DEMO=false;
+const save=()=>{if(DEMO)return;if(MODE=='local'){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}}else saveLeague()};
 let lgW=false,lgP=false;
 function lgPayload(){const keep=S.season-1;return {v:S.v,deadline:S.deadline,teams:S.teams.filter(t=>!t.app),matches:S.matches.filter(m=>(m.season||1)>=keep),fines:S.fines,season:S.season,history:S.history,autoSim:S.autoSim}}
 async function saveLeague(){if(MODE=='local'||!OWNER)return;if(lgW){lgP=true;return}lgW=true;try{await DB.doc('league/state').set(clean(lgPayload()))}catch(e){dbErr(e)}lgW=false;if(lgP){lgP=false;saveLeague()}}

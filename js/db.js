@@ -7,16 +7,16 @@ function mergeDb(){if(LG){['v','deadline','matches','fines','season','history','
 const setBanner=t=>{const d=$('#demo');if(d)d.textContent=t};
 let FBUSER=null;
 const dcopy=o=>o==null?o:JSON.parse(JSON.stringify(o));
-function navAdmin(){const l=document.querySelector('#nav a[href="#admin"]');if(OWNER&&!l)$('#nav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>');if(!OWNER&&l)l.remove()}
+function navAdmin(){const l=document.querySelector('#nav a[href="#admin"]');if((OWNER||DEMO)&&!l)$('#nav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>');if(!OWNER&&!DEMO&&l)l.remove()}
 function subscribe(db,OK){
   const tmr=setTimeout(()=>{if(!LGok)setBanner("Umumiy ma'lumotlarga hozircha ulanib bo'lmadi. Internetni tekshiring.")},10000);
-  db.doc('league/state').onSnapshot(sn=>{
+  db.doc('league/state').onSnapshot(sn=>{if(DEMO)return;
     if(!sn.exists){if(!sn.metadata.fromCache){clearTimeout(tmr);LGok=true;setBanner(OK);liveRender()}return}
     LG=dcopy(sn.data());if(!sn.metadata.fromCache){clearTimeout(tmr);setBanner(OK)}LGok=true;mergeDb();
     if(OWNER&&!sn.metadata.fromCache&&processAuto())saveLeague();
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
-  db.collection('bookings').onSnapshot(q=>{BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
-  db.collection('apps').onSnapshot(q=>{APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
+  db.collection('bookings').onSnapshot(q=>{if(DEMO)return;BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
+  db.collection('apps').onSnapshot(q=>{if(DEMO)return;APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
   db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});PHC=true;if(MODE=='fb')phCache();refreshImgs()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
@@ -56,4 +56,17 @@ async function initFirebase(){
     subscribe(DB,"Server rejimi: band qilish va arizalar hamma foydalanuvchiga ko'rinadi. Tasdiqlash Gmail orqali.");
     renderAll();route();
   }catch(x){setBanner("Serverga ulanib bo'lmadi, ma'lumotlar faqat shu brauzerda saqlanadi.")}
+}
+
+/* ---------- DOMLA UCHUN KO'RIB CHIQISH REJIMI ----------
+   Havola: .../superliga/#domla  yoki Admin sahifasidagi «Ko'rib chiqish» tugmasi.
+   Saytdagi joriy ma'lumotlarning nusxasi olinadi va Admin panel to'liq ochiladi.
+   Har qanday o'zgarish faqat shu brauzer oynasida qoladi, haqiqiy bazaga yozilmaydi.
+   Sahifa yangilansa, sayt odatdagi holatiga qaytadi. */
+function enterDemo(){
+  if(RO||DEMO)return;
+  DEMO=true;S=dcopy(S);S.admin=true;MODE='local';
+  setBanner("Ko'rib chiqish rejimi: Admin panel to'liq ochiq. O'zgarishlar faqat shu oynada saqlanadi, haqiqiy saytga ta'sir qilmaydi. Chiqish uchun sahifani yangilang.");
+  const d=$('#demo');if(d){d.hidden=false;d.classList.add('demo-on')}
+  navAdmin();toast("Admin panel ochildi (ko'rib chiqish rejimi)");
 }

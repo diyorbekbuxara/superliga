@@ -44,7 +44,7 @@ ALOQA: +998 93 825 65 07, +998 94 507 42 06, Telegram @diyorbekshukurov11.`;
 /** Gemini chat sessiyasini (bir marta) tayyorlaydi. */
 async function aiInit(){
   if(aiChat)return aiChat;
-  if(MODE!='fb')throw new Error('ai-off');
+  if(RO||!(typeof firebase!='undefined'&&firebase.apps&&firebase.apps.length))throw new Error('ai-off');
   const A=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-app.js`);
   const X=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-ai.js`);
   const C=await import(`https://www.gstatic.com/firebasejs/${AI_VER}/firebase-app-check.js`);
