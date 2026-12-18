@@ -113,11 +113,13 @@ function limited(req) {
 }
 
 /* ---------- Statik fayllar ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.md': 'text/markdown; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.md': 'text/markdown; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/' ) rel = '/index.html';
-  const allowedPath = rel === '/index.html' || /^\/screenshots\/[A-Za-z0-9_-]+\.png$/.test(rel);
+  const allowedPath = rel === '/index.html' || /^\/screenshots\/[A-Za-z0-9_-]+\.png$/.test(rel)
+    || /^\/css\/[A-Za-z0-9_-]+\.css$/.test(rel) || /^\/js\/[A-Za-z0-9_-]+\.js$/.test(rel);
   if (!allowedPath) return send(res, 404, { error: 'topilmadi' });
   const file = path.join(ROOT, rel);
   fs.readFile(file, (err, buf) => {

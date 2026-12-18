@@ -14,29 +14,50 @@ Mini-futbol ligasi va maydon band qilish uchun veb-sayt.
 ## Loyiha tuzilishi
 
 ```
-super-liga/
-├── index.html          # sayt (HTML, CSS, JavaScript — bitta faylda)
-├── firestore.rules     # Firebase server bazasi xavfsizlik qoidalari
-├── server/             # o'z serveringiz uchun Node.js server (server/README.md)
-├── README.md           # shu yo'riqnoma
-└── screenshots/        # sayt rasmlari
+superliga/
+├── index.html              # sahifa tuzilishi (HTML); uslub va kod alohida fayllarda
+├── css/
+│   └── style.css           # barcha dizayn (ranglar, shisha kartochkalar, telefonga moslashuv)
+├── js/                     # dastur kodi — index.html shu tartibda yuklaydi
+│   ├── table-labels.js     # telefonda jadval ustunlari nomi
+│   ├── config.js           # sozlamalar: Firebase, EmailJS, sayt egasi
+│   ├── utils.js            # yordamchi funksiyalar (sana, pul, telefon, HTML himoyasi)
+│   ├── data.js             # maydonlar, xarita, jarimalar, namuna ma'lumotlar
+│   ├── store.js            # saytning holati va uni saqlash
+│   ├── render-common.js    # umumiy ko'rinishlar: jadval, gerblar, bosh sahifa
+│   ├── league.js           # Super Liga sahifasi
+│   ├── booking.js          # Maydon band qilish sahifasi
+│   ├── admin.js            # Admin panel (jamoalar, o'yinlar, jarimalar, bandlar, daromad, arxiv)
+│   ├── forms.js            # formalarni qabul qilish
+│   ├── ai.js               # sun'iy intellekt yordamchisi (Gemini)
+│   ├── gmail-verify.js     # Gmail'ni 6 xonali kod bilan tasdiqlash
+│   ├── events.js           # tugma, forma va fayl yuklash hodisalari
+│   ├── players.js          # sevimli futbolchi/klub, fon rasmlari, logotiplar
+│   ├── seasons.js          # fasllar va qor animatsiyasi
+│   ├── auto-league.js      # avtomatik liga: natijalar, final, yangi mavsum
+│   ├── db.js               # ma'lumotlar bazasi (Firebase / o'z server / brauzer)
+│   └── main.js             # saytni ishga tushirish
+├── firestore.rules         # Firebase bazasi xavfsizlik qoidalari
+├── server/                 # o'z serveringiz uchun Node.js server (server/README.md)
+├── screenshots/            # sayt rasmlari
+└── README.md               # shu yo'riqnoma
 ```
 
-**Texnologiyalar:** HTML5, CSS3, JavaScript (freymvorksiz), SVG grafika, Canvas animatsiya, Node.js (server, Server-Sent Events), Firebase (Firestore + Google Authentication), GitHub Pages.
+**Texnologiyalar:** HTML5, CSS3, JavaScript (freymvorksiz), Gemini sun'iy intellekti (Firebase AI Logic), EmailJS (Gmail kod), SVG grafika, Canvas animatsiya, Node.js (server, Server-Sent Events), Firebase (Firestore + Google Authentication), GitHub Pages.
 
 **Uch xil ishlash rejimi** (sayt o'zi aniqlaydi):
 1. **O'z serveringiz** — `server/` papkasidagi Node.js server orqali ochilsa. O'rnatish: [server/README.md](server/README.md).
 2. **Firebase** — GitHub Pages'da, `FIREBASE_CONFIG` to'ldirilgan bo'lsa (pastdagi 2-bo'lim).
 3. **Namuna** — hech biri bo'lmasa, ma'lumotlar faqat brauzerda saqlanadi.
 
-Sayt bitta `index.html` fayldan iborat. Server yoki Firebase sozlanmasa, ma'lumotlar faqat brauzerda saqlanadi (namuna rejimi). Firebase ulansa, hamma foydalanuvchi bir xil ma'lumotni ko'radi.
+Sayt `index.html`, `css/` va `js/` papkalaridan iborat. Server yoki Firebase sozlanmasa, ma'lumotlar faqat brauzerda saqlanadi (namuna rejimi). Firebase ulansa, hamma foydalanuvchi bir xil ma'lumotni ko'radi.
 
 ---
 
 ## 1. GitHub'ga joylash
 
 1. github.com → **New repository** → nom bering (masalan `super-liga`) → **Public**.
-2. **Add file → Upload files** orqali `index.html`, `firestore.rules`, `README.md` ni yuklang → **Commit changes**.
+2. **Add file → Upload files** orqali `index.html`, `css/`, `js/`, `firestore.rules`, `README.md` ni yuklang → **Commit changes**.
 3. **Settings → Pages** → Source: **Deploy from a branch**, branch **main**, papka **/ (root)** → **Save**.
 4. 1–2 daqiqadan keyin sayt `https://FOYDALANUVCHI-NOMI.github.io/super-liga/` manzilida ochiladi.
 
@@ -50,7 +71,7 @@ Sayt bitta `index.html` fayldan iborat. Server yoki Firebase sozlanmasa, ma'lumo
 
 ### 2.2. Sozlamalarni saytga yozish
 1. **Project settings** (tishli g'ildirak) → **Your apps** → **Web (`</>`)** → ilova nomini yozing → **Register app**.
-2. Ko'rsatilgan `firebaseConfig` dagi qiymatlarni `index.html` boshidagi qatorga yozing:
+2. Ko'rsatilgan `firebaseConfig` dagi qiymatlarni `js/config.js` faylidagi qatorga yozing:
 
 ```js
 const FIREBASE_CONFIG={apiKey:"AIza...",authDomain:"loyiha.firebaseapp.com",projectId:"loyiha",appId:"1:...:web:..."};
