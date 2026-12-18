@@ -10,13 +10,13 @@ const dcopy=o=>o==null?o:JSON.parse(JSON.stringify(o));
 function navAdmin(){const l=document.querySelector('#nav a[href="#admin"]');if((OWNER||DEMO)&&!l)$('#nav').insertAdjacentHTML('beforeend','<a href="#admin">Admin</a>');if(!OWNER&&!DEMO&&l)l.remove()}
 function subscribe(db,OK){
   const tmr=setTimeout(()=>{if(!LGok)setBanner("Umumiy ma'lumotlarga hozircha ulanib bo'lmadi. Internetni tekshiring.")},10000);
-  db.doc('league/state').onSnapshot(sn=>{if(DEMO)return;
+  db.doc('league/state').onSnapshot(sn=>{if(DEMO){if(sn.exists&&!DEMO_OV.league){LG=dcopy(sn.data());demoMerge()}liveRender();return}
     if(!sn.exists){if(!sn.metadata.fromCache){clearTimeout(tmr);LGok=true;setBanner(OK);liveRender()}return}
     LG=dcopy(sn.data());if(!sn.metadata.fromCache){clearTimeout(tmr);setBanner(OK)}LGok=true;mergeDb();
     if(OWNER&&!sn.metadata.fromCache&&processAuto())saveLeague();
     liveRender()},()=>{clearTimeout(tmr);setBanner("Umumiy ma'lumotlarni o'qib bo'lmadi.")});
-  db.collection('bookings').onSnapshot(q=>{if(DEMO)return;BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
-  db.collection('apps').onSnapshot(q=>{if(DEMO)return;APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
+  db.collection('bookings').onSnapshot(q=>{if(DEMO){BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));demoMerge();liveRender();return}BK=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));S.bookings=BK;liveRender()},()=>{});
+  db.collection('apps').onSnapshot(q=>{if(DEMO){APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));demoMerge();liveRender();return}APPS=q.docs.map(d=>({...dcopy(d.data()),id:d.id}));mergeDb();liveRender()},()=>{});
   db.collection('photos').onSnapshot(q=>{PH={};DEFSTAR=null;q.docs.forEach(d=>{const v=d.data()||{};if(d.id=='default')DEFSTAR=v.star||null;else if(v.img&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.img))PH[d.id]=v.img});PHC=true;if(MODE=='fb')phCache();refreshImgs()},()=>{});
 }
 const srvTok=()=>{try{return localStorage.getItem('fms-token')}catch(x){return null}};
@@ -63,10 +63,23 @@ async function initFirebase(){
    Saytdagi joriy ma'lumotlarning nusxasi olinadi va Admin panel to'liq ochiladi.
    Har qanday o'zgarish faqat shu brauzer oynasida qoladi, haqiqiy bazaga yozilmaydi.
    Sahifa yangilansa, sayt odatdagi holatiga qaytadi. */
+/** Ko'rib chiqish rejimida: haqiqiy (jonli) ma'lumotlarni domlaning mahalliy o'zgarishlari bilan birlashtiradi.
+    Boshqa telefondan kelgan yangi band va arizalar darhol ko'rinadi; domlaning o'zgarishlari esa ustidan qo'yiladi. */
+function demoMerge(){
+  if(!DEMO_OV.league){const keep={admin:S.admin};mergeDb();Object.assign(S,keep)}
+  else{const have=new Set(S.teams.map(t=>t.id));APPS.forEach(a=>{if(!have.has(a.id))S.teams.push({...a,app:true})})}
+  const list=BK.map(b=>DEMO_OV.upd[b.id]?{...b,...DEMO_OV.upd[b.id]}:b);
+  DEMO_OV.add.forEach(b=>{if(!list.some(x=>x.id==b.id))list.push(DEMO_OV.upd[b.id]?{...b,...DEMO_OV.upd[b.id]}:b)});
+  S.bookings=list;
+}
 function enterDemo(){
   if(RO||DEMO)return;
   DEMO=true;S=dcopy(S);S.admin=true;MODE='local';
-  setBanner("Ko'rib chiqish rejimi: Admin panel to'liq ochiq. O'zgarishlar faqat shu oynada saqlanadi, haqiqiy saytga ta'sir qilmaydi. Chiqish uchun sahifani yangilang.");
+  /* band qo'shish/o'zgartirish faqat shu oynada eslab qolinadi */
+  const oAdd=bookAdd,oUpd=bookUpd;
+  bookAdd=async list=>{DEMO_OV.add.push(...list.map(dcopy));DEMO_SKIP=true;try{return await oAdd(list)}finally{DEMO_SKIP=false}};
+  bookUpd=async(ids,patch)=>{ids.forEach(id=>DEMO_OV.upd[id]={...(DEMO_OV.upd[id]||{}),...patch});DEMO_SKIP=true;try{return await oUpd(ids,patch)}finally{DEMO_SKIP=false}};
+  setBanner("Ko'rib chiqish rejimi: Admin panel to'liq ochiq. Boshqa telefonlardan kelgan band va arizalar shu yerda jonli ko'rinadi. Sizning o'zgarishlaringiz faqat shu oynada qoladi.");
   const d=$('#demo');if(d){d.hidden=false;d.classList.add('demo-on')}
   navAdmin();toast("Admin panel ochildi (ko'rib chiqish rejimi)");
 }
