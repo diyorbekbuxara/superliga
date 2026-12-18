@@ -1026,6 +1026,8 @@ Futbol va sayt mavzusidan tashqari savollarga qisqa javob berib, suhbatni sayt m
   aiChat=model.startChat({history:[]});return aiChat;
 }
 
+/** AI javobidagi oddiy markdown'ni (**qalin**, *qiya*) xavfsiz HTML'ga aylantiradi. */
+const aiMd=t=>e(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*(?!\s)(.+?)\*(?=\s|$|[.,!?])/g,'$1<i>$2</i>').replace(/^\s*[-*] /gm,'• ');
 /** Xabarni oynaga qo'shadi va elementni qaytaradi. */
 function aiMsg(txt,who,cls){const d=document.createElement('div');d.className='ai-m '+(who=='u'?'ai-u':'ai-a')+(cls?' '+cls:'');d.textContent=txt;$('#ai-log').appendChild(d);d.scrollIntoView({block:'end'});return d}
 
@@ -1037,7 +1039,7 @@ async function aiAsk(q){
   try{
     const chat=await aiInit();
     const res=await chat.sendMessageStream(`[Sayt ma'lumotlari, ${new Date().toLocaleString('uz-UZ')}]\n${aiContext()}\n\n[Savol]\n${q}`);
-    let t='';for await(const ch of res.stream){t+=ch.text();out.textContent=t;out.scrollIntoView({block:'end'})}
+    let t='';for await(const ch of res.stream){t+=ch.text();out.innerHTML=aiMd(t);out.scrollIntoView({block:'end'})}
     if(!t.trim())out.textContent='Javob bo\'sh keldi. Savolni boshqacha yozib ko\'ring.';
   }catch(x){
     const m=String(x&&x.message||x);aiChat=null;out.classList.add('err');
